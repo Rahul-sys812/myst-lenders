@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/indexx.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sansation:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet" />
+
+  <title>Loanison — Personal Loans | Fast Digital Lending</title>
+  <meta name="description"
+    content="Loanison helps you access personal loans quickly with a secure, transparent, and fully digital experience." />
+  <meta name="keywords"
+    content="personal loan, instant loan, Loanison, digital loan, India, quick loan, online loan" />
+  <meta name="author" content="Loanison" />
+  <meta name="robots" content="index, follow" />
+  <meta name="language" content="English" />
+
+  <meta property="og:title" content="Loanison — Personal Loans | Fast Digital Lending" />
+  <meta property="og:description"
+    content="Secure, transparent, fully digital personal loans — from application to disbursal." />
+  <meta property="og:image" content="/indexx.png" />
+  <meta property="og:url" content="https://www.loanison.com" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Loanison" />
+  <meta property="og:locale" content="en_IN" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Loanison — Personal Loans" />
+  <meta name="twitter:description"
+    content="Secure, transparent, fully digital personal loans with Loanison." />
+  <meta name="twitter:image" content="/indexx.png" />
+
+  <meta name="theme-color" content="#000000" />
+  <meta name="msapplication-TileColor" content="#000000" />
+  <meta name="application-name" content="Loanison" />
+  <meta name="apple-mobile-web-app-title" content="Loanison" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/indexx.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/indexx.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/indexx.png" />
+  <link rel="manifest" href="/manifest.json" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FinancialService",
+      "name": "Loanison",
+      "legalName": "Naman Finlease Pvt. Ltd.",
+      "alternateName": "Loanison",
+      "url": "https://www.loanison.com",
+      "description": "Digital personal loans with a secure, transparent, fully online experience. Lending partner: Naman Finlease Pvt. Ltd.. Powered by Fintech Cloud Private Limited",
+      "logo": "/indexx.png",
+      "image": "/indexx.png",
+      "email": "info@loanison.com",
+      "telephone": "+91-8796880941",
+      "identifier": [
+        {
+          "@type": "PropertyValue",
+          "name": "CIN",
+          "value": "L65929DL1984PLC019506"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "GSTIN",
+          "value": "07AAACP6964H1Z6"
+        }
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "THIRD FLOOR OF BACK PORTION OF PROPERTY NO. 5, SANT NAGAR, RAJA DHIR SEN MARG, EAST OF KAILASH, Sant Nagar (South Delhi)",
+        "addressLocality": "New Delhi",
+        "postalCode": "110065",
+        "addressRegion": "Delhi",
+        "addressCountry": "IN"
+      },
+      "location": {
+        "@type": "Place",
+        "name": "Office",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "H144 Sector 63",
+          "addressLocality": "Noida",
+          "addressRegion": "UP",
+          "addressCountry": "IN"
+        }
+      },
+      "serviceType": "Personal Loan",
+      "areaServed": "India"
+    }
+  </script>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '4338756299706736');
+    fbq('track', 'PageView');
+  </script>
+  <!-- End Meta Pixel Code -->
+
+  <!-- Meta Pixel Code -->
+  <script>
+    !function(f,b,e,v,n,t,s)
+    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+    n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];
+    s.parentNode.insertBefore(t,s)}(window, document,'script',
+    'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '1658031026031341');
+    fbq('track', 'PageView');
+  </script>
+  <!-- End Meta Pixel Code -->
+
+  <!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-MVK3RH85');</script>
+  <!-- End Google Tag Manager -->
+  <script type="module" crossorigin src="/assets/index-BzOdx1fM.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DATEP0Mv.css">
+</head>
+
+<body>
+
+  <!-- Ai chatbot script -->
+  <script
+  src="https://chatbot.loanison.com/api/web/widget.js"
+  defer>
+  </script>
+  <!-- End Ai chatbot script -->
+
+  <!-- Meta Pixel noscript fallback -->
+  <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=4338756299706736&ev=PageView&noscript=1"
+    /></noscript>
+  <noscript><img height="1" width="1" style="display:none"
+    src="https://www.facebook.com/tr?id=1658031026031341&ev=PageView&noscript=1"
+    /></noscript>
+  <div id="root"></div>
+  <!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MVK3RH85"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  
+</body>
+
+</html>

@@ -6,20 +6,27 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "deploy:netlify": "npx netlify-cli deploy --build --prod"
   },
   "dependencies": {
-    "next": "16.4.2",
+    "@supabase/supabase-js": "^2.119.1",
+    "framer-motion": "^14.14.0",
+    "lucide-react": "^1.59.0",
+    "next": "16.4.6",
+    "razorpay": "^2.9.8",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-icons": "^5.7.0"
   },
   "devDependencies": {
+    "@netlify/plugin-nextjs": "^5.16.8",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

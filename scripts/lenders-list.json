@@ -1,0 +1,302 @@
+[
+  {
+    "id": "hdfc-bank",
+    "name": "HDFC Bank",
+    "hostname": "hdfcbank.com"
+  },
+  {
+    "id": "icici-bank",
+    "name": "ICICI Bank",
+    "hostname": "icicibank.com"
+  },
+  {
+    "id": "bajaj-finserv",
+    "name": "Bajaj Finserv",
+    "hostname": "bajajfinserv.in"
+  },
+  {
+    "id": "kotak-bank",
+    "name": "Kotak Mahindra Bank",
+    "hostname": "kotak.com"
+  },
+  {
+    "id": "axis-bank",
+    "name": "Axis Bank",
+    "hostname": "axisbank.com"
+  },
+  {
+    "id": "tata-capital",
+    "name": "Tata Capital",
+    "hostname": "tatacapital.com"
+  },
+  {
+    "id": "idfc-first-bank",
+    "name": "IDFC FIRST Bank",
+    "hostname": "idfcfirstbank.com"
+  },
+  {
+    "id": "indusind-bank",
+    "name": "IndusInd Bank",
+    "hostname": "indusind.com"
+  },
+  {
+    "id": "sbi",
+    "name": "State Bank of India (SBI)",
+    "hostname": "sbi.co.in"
+  },
+  {
+    "id": "bank-of-baroda",
+    "name": "Bank of Baroda",
+    "hostname": "bankofbaroda.in"
+  },
+  {
+    "id": "punjab-national-bank",
+    "name": "Punjab National Bank",
+    "hostname": "pnbindia.in"
+  },
+  {
+    "id": "aditya-birla-capital",
+    "name": "Aditya Birla Capital",
+    "hostname": "adityabirlacapital.com"
+  },
+  {
+    "id": "muthoot-finance",
+    "name": "Muthoot Finance",
+    "hostname": "muthootfinance.com"
+  },
+  {
+    "id": "piramal-finance",
+    "name": "Piramal Finance",
+    "hostname": "piramalfinance.com"
+  },
+  {
+    "id": "hero-fincorp",
+    "name": "Hero FinCorp",
+    "hostname": "herofincorp.com"
+  },
+  {
+    "id": "lt-finance",
+    "name": "L&T Finance",
+    "hostname": "ltfs.com"
+  },
+  {
+    "id": "iifl-finance",
+    "name": "IIFL Finance",
+    "hostname": "iifl.com"
+  },
+  {
+    "id": "poonawalla-fincorp",
+    "name": "Poonawalla Fincorp",
+    "hostname": "poonawallafincorp.com"
+  },
+  {
+    "id": "navi-finserv",
+    "name": "Navi Finserv",
+    "hostname": "navi.com"
+  },
+  {
+    "id": "moneyview",
+    "name": "MoneyView Loans",
+    "hostname": "moneyview.in"
+  },
+  {
+    "id": "kreditbee",
+    "name": "KreditBee",
+    "hostname": "kreditbee.in"
+  },
+  {
+    "id": "cashe",
+    "name": "CASHe",
+    "hostname": "cashe.co.in"
+  },
+  {
+    "id": "paysense",
+    "name": "PaySense (LazyPay)",
+    "hostname": "gopaysense.com"
+  },
+  {
+    "id": "fibe",
+    "name": "Fibe (formerly EarlySalary)",
+    "hostname": "fibe.in"
+  },
+  {
+    "id": "cholamandalam",
+    "name": "Cholamandalam Investment",
+    "hostname": "cholamandalam.com"
+  },
+  {
+    "id": "godrej-capital",
+    "name": "Godrej Capital",
+    "hostname": "godrejcapital.com"
+  },
+  {
+    "id": "incred-finance",
+    "name": "InCred Financial Services",
+    "hostname": "incred.com"
+  },
+  {
+    "id": "dmi-finance",
+    "name": "DMI Finance",
+    "hostname": "dmifinance.in"
+  },
+  {
+    "id": "finnable",
+    "name": "Finnable Credit",
+    "hostname": "finnable.com"
+  },
+  {
+    "id": "federal-bank",
+    "name": "Federal Bank",
+    "hostname": "federalbank.co.in"
+  },
+  {
+    "id": "yes-bank",
+    "name": "YES Bank",
+    "hostname": "yesbank.in"
+  },
+  {
+    "id": "rbl-bank",
+    "name": "RBL Bank",
+    "hostname": "rblbank.com"
+  },
+  {
+    "id": "bandhan-bank",
+    "name": "Bandhan Bank",
+    "hostname": "bandhanbank.com"
+  },
+  {
+    "id": "south-indian-bank",
+    "name": "South Indian Bank",
+    "hostname": "southindianbank.com"
+  },
+  {
+    "id": "smfg-india-credit",
+    "name": "SMFG India Credit (Fullerton)",
+    "hostname": "smfgindiacredit.com"
+  },
+  {
+    "id": "mahindra-finance",
+    "name": "Mahindra Finance",
+    "hostname": "mahindrafinance.com"
+  },
+  {
+    "id": "home-credit",
+    "name": "Home Credit India",
+    "hostname": "homecredit.co.in"
+  },
+  {
+    "id": "tata-neu",
+    "name": "Tata Neu Credit (Qmin)",
+    "hostname": "tataneu.com"
+  },
+  {
+    "id": "kamakshi-money",
+    "name": "Kamakshi Money",
+    "hostname": "kamakshimoney.com"
+  },
+  {
+    "id": "ram-fincorp",
+    "name": "Ram FinCorp",
+    "hostname": "loans.ramfincorp.com"
+  },
+  {
+    "id": "paapapay",
+    "name": "PaapaPay",
+    "hostname": "paapapay.in"
+  },
+  {
+    "id": "instantrupeenow",
+    "name": "InstantRupeeNow",
+    "hostname": "apply.instantrupeenow.com"
+  },
+  {
+    "id": "paisaboxx",
+    "name": "PaisaBoxx",
+    "hostname": "paisaboxx.com"
+  },
+  {
+    "id": "rupeedhan",
+    "name": "RupeeDhan",
+    "hostname": "rupeedhan.com"
+  },
+  {
+    "id": "dhancash",
+    "name": "DhanCash",
+    "hostname": "dhancash.com"
+  },
+  {
+    "id": "rupeeredee",
+    "name": "RupeeRedee",
+    "hostname": "rupeeredee.com"
+  },
+  {
+    "id": "tezcredit",
+    "name": "TezCredit",
+    "hostname": "tezcredit.com"
+  },
+  {
+    "id": "digicredit",
+    "name": "DigiCredit",
+    "hostname": "digicredit.in"
+  },
+  {
+    "id": "creditmines",
+    "name": "CreditMines",
+    "hostname": "creditmines.com"
+  },
+  {
+    "id": "suryaloan",
+    "name": "SuryaLoan",
+    "hostname": "suryaloan.com"
+  },
+  {
+    "id": "salaryontime",
+    "name": "SalaryOnTime",
+    "hostname": "salaryontime.com"
+  },
+  {
+    "id": "salaryadda",
+    "name": "SalaryAdda",
+    "hostname": "salaryadda.com"
+  },
+  {
+    "id": "financebabu",
+    "name": "Finance Babu",
+    "hostname": "financebabu.com"
+  },
+  {
+    "id": "loanone",
+    "name": "LoanOne",
+    "hostname": "loanone.in"
+  },
+  {
+    "id": "loanison",
+    "name": "Loanison",
+    "hostname": "loanison.com"
+  },
+  {
+    "id": "cashmysalary",
+    "name": "Cash My Salary",
+    "hostname": "cashmysalary.com"
+  },
+  {
+    "id": "abhimoney",
+    "name": "AbhiMoney",
+    "hostname": "abhimoney.in"
+  },
+  {
+    "id": "justrupee",
+    "name": "JustRupee",
+    "hostname": "justrupee.com"
+  },
+  {
+    "id": "mymoneybazaar",
+    "name": "My Money Bazaar",
+    "hostname": "mymoneybazaar.com"
+  },
+  {
+    "id": "nexiloans",
+    "name": "NexiLoans",
+    "hostname": "nexiloans.com"
+  }
+]

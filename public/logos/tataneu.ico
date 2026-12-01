@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <!-- RudderStack SDK Loader -->
+  <script type="text/javascript">
+    !function () {
+      var e = window.rudderanalytics = window.rudderanalytics || [];
+      e.methods = ["load", "page", "track", "identify", "alias", "group", "ready", "reset", "getAnonymousId", "setAnonymousId", "getUserId", "getUserTraits", "getOptOutStatus", "setOptOutStatus", "startSession", "endSession", "getSessionId"];
+      e.factory = function (t) {
+        return function () {
+          var r = Array.prototype.slice.call(arguments);
+          r.unshift(t);
+          e.push(r);
+          return e;
+        };
+      };
+      for (var t = 0; t < e.methods.length; t++) {
+        var r = e.methods[t];
+        e[r] = e.factory(r);
+      }
+      e.loadJS = function (e, t) {
+        var r = document.createElement("script");
+        r.type = "text/javascript";
+        r.async = !0;
+        r.src = "https://cdn.rudderlabs.com/v3/modern/rsa.min.js";
+        var a = document.getElementsByTagName("script")[0];
+        a.parentNode.insertBefore(r, a);
+      };
+      e.loadJS();
+    }();
+  </script>
+  <!-- Google gtag.js -- sets _gcl_aw on Google Ad landing and enables conversions -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-VSPZH3EPCD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    // Keep this name isolated from page-specific gtag functions.
+    function gtag_neu() { window.dataLayer.push(arguments); }
+    gtag_neu('js', new Date());
+    gtag_neu('config', 'G-VSPZH3EPCD');
+    var googleAdsId = 'AW-618161570';
+    if (googleAdsId) {
+      gtag_neu('config', googleAdsId);
+    }
+  </script>
+  <!-- Electronics Checkout Started Web Conversion Helper -->
+  <script>
+    function fireElectronicsCheckoutStartedWeb(conversionId, value, currency) {
+      try {
+        var sendTo = 'AW-618161570/oXf7CKfcpuUcEKLL4aYC';
+        console.log('[Electronics Checkout Started] fired', {
+          conversionId: conversionId,
+          value: value,
+          currency: currency,
+          sendTo: sendTo
+        });
+        if (!sendTo || sendTo.indexOf('placeholder') !== -1) {
+          console.info('[Electronics Checkout Started] Skipped gtag - non-production environment');
+          return;
+        }
+        if (typeof gtag_neu !== 'function') {
+          console.warn('[Electronics Checkout Started] gtag_neu is unavailable');
+          return;
+        }
+        var numericValue = Number(value);
+        var googleValue = Number.isFinite(numericValue) && numericValue > 0
+          ? numericValue
+          : 1.0;
+        gtag_neu('event', 'conversion', {
+          'send_to': sendTo,
+          'transaction_id': conversionId,
+          'value': googleValue,
+          'currency': currency || 'INR'
+        });
+      } catch (error) {
+        console.error('[Electronics Checkout Started] conversion error', error);
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest" type="application/javascript"></script>
+  <script defer src="/assets/packages/flutter_inappwebview_web/assets/web/web_support.js"
+    type="application/javascript"></script>
+  <script>
+    if (!window.tneu) {
+      window.tneu = "{}";
+    }
+  </script>
+  <script>
+    (function loadDigitalData() {
+      window.Moengage = {};
+      window.digitalData = window?.digitalData || {
+        pageInfo: {},
+        loyalty: {},
+        events: [],
+      };
+    })();
+  </script>
+  <script async src="/google_flights_analytics.js" type="application/javascript"></script>
+  <script async src="/google_fixed_deposit_analytics.js" type="application/javascript"></script>
+  <script defer async>
+
+    const init = () => {
+
+      const setOnDragListener = (success) => {
+        console.log("setOnDragListener");
+        window.onNeuMapplsMapDrag = success;
+      };
+
+      const setOnMapLoadListener = (success) => {
+        console.log("setOnMapLoadListener");
+        window.onNeuMapplsMapLoad = success;
+      };
+
+
+      const setOnMarkerClick = (success) => {
+        console.log("setOnMarkerClick");
+        window.onMarkerClick = success;
+      };
+
+      const omniSetOnDragListener = (success) => {
+        console.log("omniSetOnDragListener");
+        window.onOmniNeuMapplsMapDrag = success;
+      };
+
+      const omniSetOnMapLoadListener = (success) => {
+        console.log("omniSetOnMapLoadListener");
+        window.onOmniNeuMapplsMapLoad = success;
+      };
+
+      const omniSetOnMarkerClick = (success) => {
+        console.log("omniSetOnMarkerClick");
+        window.onOmniMarkerClick = success;
+      };
+
+      window._setOnDragListener = setOnDragListener;
+      window._setOnMapLoadListener = setOnMapLoadListener;
+      window._setOnMarkerClick = setOnMarkerClick;
+      window._omniSetOnDragListener = omniSetOnDragListener;
+      window._omniSetOnMapLoadListener = omniSetOnMapLoadListener;
+      window._setOmniOnMarkerClick = omniSetOnMarkerClick;
+    };
+    init();
+  </script>
+  <script defer async src="https://cdn.jsdelivr.net/npm/simple-crypto-js@2.5.0/dist/SimpleCrypto.js">
+
+  </script>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/" />
+
+  <meta charset="UTF-8" />
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible" />
+  <meta content="TCP-WEB-APP" name="tdl-sso-client_id" />
+  <title>
+    Tata Neu - Online Shopping for Grocery, Electronics, Fashion &amp; More
+  </title>
+  <meta
+    content="Discover the ultimate online shopping experience at Tata Neu website. Order Groceries, Electronics, Clothing, Medicines, Food and also Book Flights &amp; Hotels"
+    name="description" />
+  <meta
+    content="tata neu, tata neu shopping, tata neu login, tata neu shop, tata neu website, tata neu online shopping, tata neu web, tata neu store, tata neu shopping website, tata neu site, neu website, tata neu brands"
+    name="keywords" />
+  <meta content="all" />
+  <meta content="Tata Neu - Online Shopping for Grocery, Electronics, Fashion &amp; More" property="og:title" />
+  <meta
+    content="Discover the ultimate online shopping experience at Tata Neu website. Order Groceries, Electronics, Clothing, Medicines, Food and also Book Flights &amp; Hotels"
+    property="og:description" />
+
+  <!-- iOS meta tags & icons -->
+  <meta content="yes" name="apple-mobile-web-app-capable" />
+  <meta content="black" name="apple-mobile-web-app-status-bar-style" />
+  <meta content="tata_neu_app" name="apple-mobile-web-app-title" />
+  <link href="/assets/packages/neu_assets/assets/features/homepage/images/tata_neu_n.webp" rel="apple-touch-icon" />
+  <link href="https://www.google.com" rel="preconnect" />
+  <link crossorigin href="https://www.gstatic.com" rel="preconnect" />
+  <!-- <link rel="preload" href="/canvaskit/chromium/canvaskit.wasm" as="fetch" crossOrigin="anonymous"> -->
+
+  <!-- Favicon -->
+  <link href="favicon.png" rel="icon" type="image/png" />
+
+  <link href="manifest.json" rel="manifest" />
+  <script>
+    // The value below is injected by flutter build, do not touch.
+    const serviceWorkerVersion = "537306046" /* Flutter's service worker is deprecated and will be removed in a future Flutter release. */;
+
+  </script>
+  <!-- This script adds the flutter initialization JS code -->
+  <script defer src="flutter.js"></script>
+  <script async src="ldclient.min.js"></script>
+  <!-- Facebook Pixel Code -->
+  <!-- https://developers.facebook.com/docs/meta-pixel/get-started#base-code -->
+  <script async>
+    !function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () {
+        n.callMethod ?
+          n.callMethod.apply(n, arguments) : n.queue.push(arguments)
+      };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0';
+      n.queue = []; t = b.createElement(e); t.async = !0;
+      t.src = v; s = b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t, s)
+    }(window, document, 'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init', '256043962597453');
+    fbq('track', 'PageView');
+  </script>
+  <noscript>
+    <img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=256043962597453&ev=PageView&noscript=1" />
+  </noscript>
+  <!-- End Facebook Pixel Code -->
+  <script>
+    window.flutterConfiguration = {
+      canvasKitBaseUrl: "/canvaskit/",
+    };
+
+  </script>
+  <style>
+    body {
+      inset: 0;
+      overflow: hidden;
+      margin: 0;
+      padding: 0;
+      position: fixed;
+      background-color: #fdfdfd;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div id="loading">
+    <style>
+      #loading {
+        align-items: center;
+        display: flex;
+        height: 100%;
+        justify-content: center;
+        width: 100%;
+      }
+
+      #loading img {
+        animation: 1s ease-in-out 0s infinite alternate breathe;
+        opacity: 0.66;
+        transition: opacity 0.4s;
+      }
+
+      #loading.main_done img {
+        opacity: 1;
+      }
+
+      #loading.init_done img {
+        animation: 0.33s ease-in-out 0s 1 forwards zoom;
+        opacity: 0.05;
+      }
+
+      @keyframes breathe {
+        from {
+          transform: scale(1);
+        }
+
+        to {
+          transform: scale(0.95);
+        }
+      }
+
+      @keyframes zoom {
+        from {
+          transform: scale(1);
+        }
+
+        to {
+          transform: scale(0.01);
+        }
+      }
+    </style>
+    <img alt="Tata neu Loading indicator..."
+      src="/assets/packages/neu_assets/assets/features/homepage/images/tata_neu_n.webp" />
+  </div>
+  <script>
+    function loadScript(url, callback = () => { }) {
+      var script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = url;
+      script.async = true;
+      script.onload = callback;
+      document.head.appendChild(script);
+    }
+
+    function checkNotificationPermission() {
+      if (!("Notification" in window)) {
+        console.log("Notification APIs not supported");
+        return null;
+      } else {
+        return Notification.permission;
+      }
+    }
+
+    window.loadScript = loadScript;
+    window.checkNotificationPermission = checkNotificationPermission;
+
+  </script>
+  <script>
+    // load Branch
+    (function (b, r, a, n, c, h, _, s, d, k) { if (!b[n] || !b[n]._q) { for (; s < _.length;)c(h, _[s++]); d = r.createElement(a); d.async = 1; d.src = "https://cdn.branch.io/branch-latest.min.js"; k = r.getElementsByTagName(a)[0]; k.parentNode.insertBefore(d, k); b[n] = h } })(window, document, "script", "branch", function (b, r) { b[r] = function () { b._q.push([r, arguments]) } }, { _q: [], _v: 1 }, "addListener banner closeBanner closeJourney data deepview deepviewCta first init link logout removeListener setBranchViewData setIdentity track trackCommerceEvent logEvent disableTracking getBrowserFingerprintId crossPlatformIds lastAttributedTouchData setAPIResponseCallback qrCode setRequestMetaData setAPIUrl getAPIUrl setDMAParamsForEEA".split(" "), 0);
+    var options = { 'no_journeys': true, 'tracking_disabled': false };
+    // init Branch
+    branch.init('key_live_jgVWl5JScwaIjvQvh4bBppncsEosa1bE', options, function (err, data) {
+      if (err != null) {
+        console.log('err: ' + err);
+      }
+    });
+  </script>
+  <script>
+    window.addEventListener("load", function () {
+      var loading = document.querySelector("#loading");
+      _flutter.loader
+        .loadEntrypoint({
+          serviceWorker: {
+            serviceWorkerVersion: serviceWorkerVersion,
+          },
+        })
+        .then(function (engineInitializer) {
+          loading.classList.add("main_done");
+          return engineInitializer.initializeEngine();
+        })
+        .then(function (appRunner) {
+          loading.classList.add("init_done");
+          return appRunner.runApp();
+        })
+        .then(function (app) {
+          // Wait a few milliseconds so users can see the "zoom" animation
+          // before getting rid of the "loading" div.
+          window.setTimeout(function () {
+            loading.remove();
+          }, 200);
+        });
+    });
+
+
+    window.enableFlutterSemantics = function () {
+      const maxWaitMs = 5000;
+      const start = Date.now();
+
+      const interval = setInterval(() => {
+        const placeholder = document.querySelector('flt-semantics-placeholder');
+        if (placeholder) {
+          placeholder.click();
+          clearInterval(interval);
+        } else if (Date.now() - start > maxWaitMs) {
+          console.warn('Flutter semantics placeholder not found (timed out).');
+          clearInterval(interval);
+        }
+      }, 500);
+    };
+
+
+
+  </script>
+  <!-- <script
+  src="https://www.google.com/recaptcha/api.js?render=6LfekEskAAAAAIz5hy1uctRdGfIWcPPpKa4e5D6Y"
+  async
+></script> -->
+</body>
+
+</html>
