@@ -25,7 +25,8 @@ import { UserProfile, ProfileStep } from "../types";
 interface ProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
-  mobile: string;
+  email?: string;
+  mobile?: string;
   onComplete: (profile: Partial<UserProfile>) => void;
 }
 
@@ -41,7 +42,8 @@ const INDIAN_STATES = [
 export default function ProfileModal({
   isOpen,
   onClose,
-  mobile,
+  email = "",
+  mobile = "",
   onComplete,
 }: ProfileModalProps) {
   const [step, setStep] = useState<ProfileStep>("personal");
@@ -170,7 +172,8 @@ export default function ProfileModal({
       return;
     }
     onComplete({
-      mobile,
+      ...(email ? { email } : {}),
+      ...(mobile ? { mobile } : {}),
       fullName: fullName.trim(),
       dob,
       panNumber: panNumber.trim().toUpperCase(),

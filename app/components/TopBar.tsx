@@ -159,22 +159,22 @@ export default function TopBar({ onOpenModal }: TopBarProps) {
         {/* Right: Quick Channels & Conversion Actions */}
         <div className="flex-shrink-0 flex items-center gap-2 sm:gap-2.5 text-xs font-semibold">
           
-          {/* Toll-Free Help */}
+          {/* Helpline */}
           <a
-            href="tel:18004196978"
+            href="tel:+919467101648"
             className="flex items-center gap-1.5 text-gray-700 hover:text-gray-950 bg-slate-50 hover:bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-full transition-all group"
-            title="Toll-Free Helpline: 1800-419-MYST"
+            title="Support Helpline: +91 9467101648"
           >
             <div className="w-4 h-4 rounded-full bg-slate-200/80 flex items-center justify-center text-slate-800 group-hover:bg-slate-900 group-hover:text-white transition-all">
               <Phone size={9} />
             </div>
             <span className="hidden lg:inline text-gray-500 font-medium text-[11px]">Helpline:</span>
-            <span className="font-extrabold text-gray-900 text-[11px] sm:text-xs tracking-tight">1800-419-MYST</span>
+            <span className="font-extrabold text-gray-900 text-[11px] sm:text-xs tracking-tight">+91 9467101648</span>
           </a>
 
           {/* WhatsApp Live Support Pill */}
           <a
-            href="https://wa.me/919288470344?text=Hi%20MYST,%20I%20want%20to%20check%20my%20loan%20eligibility"
+            href="https://wa.me/919467101648?text=Hi%20MYST,%20I%20want%20to%20check%20my%20loan%20eligibility"
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-800 transition-all group"

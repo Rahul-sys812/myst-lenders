@@ -116,7 +116,7 @@ export default function FaqPage() {
           <AnimatedCtaBanner
             eyebrow="24/7 Advisor Desk • Instant Help"
             title="Still have questions about your loan eligibility?"
-            description="Our dedicated financial advisors are available 24/7 to assist you via toll-free phone or official WhatsApp support."
+            description="Our dedicated financial advisors are available to assist you via helpline phone (+91 9467101648), email (contact@mystmoney.in), or WhatsApp support."
             buttonLabel="Contact Support Desk"
             href="/contact"
             icon={<MessageSquare size={24} />}

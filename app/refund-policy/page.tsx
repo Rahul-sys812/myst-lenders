@@ -101,7 +101,7 @@ export default function RefundPolicyPage() {
                 If your refund was not triggered automatically, you can initiate a claim within 14 days of transaction by writing to our billing desk:
               </p>
               <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs sm:text-sm font-mono space-y-1 text-gray-800">
-                <p><strong>Email:</strong> refunds@mystlender.in</p>
+                <p><strong>Email:</strong> contact@mystmoney.in</p>
                 <p><strong>Subject Line:</strong> Refund Request - [Your 10-Digit Mobile Number]</p>
                 <p><strong>Details to Include:</strong> Razorpay Payment ID (pay_xxxx), Date of Transaction, and Reason for Request.</p>
                 <p><strong>Review Turnaround:</strong> Our billing audit desk verifies and responds within 24 hours.</p>

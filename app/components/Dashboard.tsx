@@ -39,8 +39,12 @@ import {
   FaShieldHalved,
   FaWhatsapp,
 } from "react-icons/fa6";
-import { Lender, UserProfile } from "../types";
-import { LENDERS_DATABASE } from "../data/lenders";
+import { Lender, LenderCategory, UserProfile } from "../types";
+import {
+  LENDERS_DATABASE,
+  LENDER_SECTIONS,
+  normalizeLenderCategory,
+} from "../data/lenders";
 
 interface DashboardProps {
   userProfile: Partial<UserProfile>;
@@ -66,10 +70,8 @@ export default function Dashboard({
     | "support"
   >("dashboard");
 
-  // Filters matching Image 09 tabs
-  const [categoryTab, setCategoryTab] = useState<
-    "all" | "salaried" | "self-employed" | "personal"
-  >("all");
+  // Category filter tabs (All Sections separated into 3 groups, or single category focus)
+  const [categoryTab, setCategoryTab] = useState<"all" | LenderCategory>("all");
   const [sortOption, setSortOption] = useState<string>("highest-approval");
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -81,6 +83,11 @@ export default function Dashboard({
   const [selectedLenderForDetails, setSelectedLenderForDetails] = useState<Lender | null>(null);
   const [appliedModalLender, setAppliedModalLender] = useState<Lender | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(8);
+  const [expandedSections, setExpandedSections] = useState<Record<LenderCategory, boolean>>({
+    salaried: false,
+    self_employed: true,
+    payday: false,
+  });
 
   // EMI Calculator in modal
   const [calcAmount, setCalcAmount] = useState<number>(300000);
@@ -99,7 +106,19 @@ export default function Dashboard({
     setAppliedModalLender(lender);
   };
 
-  // Filtered lenders
+  const sortLendersList = (items: Lender[]) => {
+    const list = [...items];
+    if (sortOption === "lowest-rate") {
+      list.sort((a, b) => a.interestRate - b.interestRate);
+    } else if (sortOption === "highest-amount") {
+      list.sort((a, b) => b.maxAmount - a.maxAmount);
+    } else if (sortOption === "fastest-time") {
+      list.sort((a, b) => a.approvalTime.localeCompare(b.approvalTime));
+    }
+    return list;
+  };
+
+  // Filtered lenders (used cleanly per nav view and active tab)
   const filteredLenders = useMemo(() => {
     let list = [...LENDERS_DATABASE];
 
@@ -107,14 +126,8 @@ export default function Dashboard({
       list = list.filter((l) => savedLenderIds.includes(l.id));
     } else if (activeNav === "my-applications") {
       list = list.filter((l) => appliedLenderIds.includes(l.id));
-    } else {
-      if (categoryTab === "salaried") {
-        list = list.filter((l) => l.category === "salaried" || l.category === "all");
-      } else if (categoryTab === "self-employed") {
-        list = list.filter((l) => l.category === "self-employed" || l.category === "all");
-      } else if (categoryTab === "personal") {
-        list = list.filter((l) => l.loanType.toLowerCase().includes("personal"));
-      }
+    } else if (categoryTab !== "all") {
+      list = list.filter((l) => normalizeLenderCategory(l.category, l.id) === categoryTab);
     }
 
     if (searchQuery.trim()) {
@@ -126,16 +139,35 @@ export default function Dashboard({
       );
     }
 
-    if (sortOption === "lowest-rate") {
-      list.sort((a, b) => a.interestRate - b.interestRate);
-    } else if (sortOption === "highest-amount") {
-      list.sort((a, b) => b.maxAmount - a.maxAmount);
-    } else if (sortOption === "fastest-time") {
-      list.sort((a, b) => a.approvalTime.localeCompare(b.approvalTime));
-    }
-
-    return list;
+    return sortLendersList(list);
   }, [activeNav, categoryTab, sortOption, searchQuery, savedLenderIds, appliedLenderIds]);
+
+  const sectionedLenders = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return LENDER_SECTIONS.map((section) => {
+      const items = LENDERS_DATABASE.filter((l) => {
+        if (normalizeLenderCategory(l.category, l.id) !== section.id) return false;
+        if (!q) return true;
+        return l.name.toLowerCase().includes(q) || l.loanType.toLowerCase().includes(q);
+      });
+      return {
+        ...section,
+        lenders: sortLendersList(items),
+      };
+    });
+  }, [searchQuery, sortOption]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<LenderCategory, number> = {
+      salaried: 0,
+      self_employed: 0,
+      payday: 0,
+    };
+    for (const lender of LENDERS_DATABASE) {
+      counts[normalizeLenderCategory(lender.category, lender.id)] += 1;
+    }
+    return counts;
+  }, []);
 
   const calculateEmi = (p: number, r: number, y: number) => {
     const monthlyRate = r / 12 / 100;
@@ -158,6 +190,96 @@ export default function Dashboard({
     if (n.includes("sbi")) return { bg: "bg-[#280071]", text: "text-white", border: "border-[#280071]", icon: "SBI" };
     return { bg: "bg-emerald-800", text: "text-white", border: "border-emerald-800", icon: name.substring(0, 4).toUpperCase() };
   };
+
+  const renderLendersTable = (rows: Lender[]) => (
+    <div className="overflow-x-auto bg-white rounded-xl border border-gray-200/70 px-2">
+      <table className="w-full text-left border-collapse">
+        <thead>
+          <tr className="border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+            <th className="py-3 px-3">Lender</th>
+            <th className="py-3 px-3">Loan Amount</th>
+            <th className="py-3 px-3">Interest Rate (p.a.)</th>
+            <th className="py-3 px-3">Approval Time</th>
+            <th className="py-3 px-3 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100">
+          {rows.map((lender) => {
+            const brand = getBankBranding(lender.name);
+            const isApplied = appliedLenderIds.includes(lender.id);
+
+            return (
+              <tr key={lender.id} className="hover:bg-gray-50/80 transition-colors group">
+                <td className="py-4 px-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-white border border-gray-200/90 shadow-xs flex items-center justify-center p-1.5 flex-shrink-0 overflow-hidden relative group-hover:border-green-400 transition-colors">
+                      {lender.logo ? (
+                        <img
+                          src={lender.logo}
+                          alt={lender.name}
+                          className="w-full h-full object-contain"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                            const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+                            if (fallback) fallback.style.display = "flex";
+                          }}
+                        />
+                      ) : null}
+                      <div
+                        style={{ display: lender.logo ? "none" : "flex" }}
+                        className={`w-full h-full rounded-lg items-center justify-center font-black text-xs ${brand.bg} ${brand.text}`}
+                      >
+                        {brand.icon.substring(0, 3)}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="font-bold text-sm text-gray-900 group-hover:text-green-700 transition-colors">
+                        {lender.name}
+                      </div>
+                      <div className="text-[11px] text-gray-400 font-medium">
+                        {lender.loanType}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td className="py-4 px-3 text-xs sm:text-sm font-semibold text-gray-800 whitespace-nowrap">
+                  ₹{lender.minAmount.toLocaleString()} – ₹{lender.maxAmount.toLocaleString()}
+                </td>
+                <td className="py-4 px-3 text-xs sm:text-sm font-bold text-gray-900 whitespace-nowrap">
+                  {lender.interestRate}%
+                </td>
+                <td className="py-4 px-3 text-xs text-gray-600 whitespace-nowrap">
+                  {lender.approvalTime}
+                </td>
+                <td className="py-4 px-3 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-2">
+                    <button
+                      onClick={() => {
+                        setSelectedLenderForDetails(lender);
+                        setCalcAmount(Math.min(300000, lender.maxAmount));
+                      }}
+                      className="text-xs font-bold text-[#1a7a3c] hover:text-[#156330] hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+                    >
+                      View Details
+                    </button>
+                    <button
+                      onClick={() => handleApplyNow(lender)}
+                      className={`px-4 py-2 rounded-xl text-xs font-bold shadow-[0_2px_10px_rgba(26,122,60,0.3)] hover:shadow-[0_4px_14px_rgba(26,122,60,0.5)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 cursor-pointer ${isApplied
+                        ? "bg-gray-800 text-white shadow-none ring-0"
+                        : "bg-gradient-to-r from-[#1a7a3c] to-[#156330] text-white hover:from-[#156330] hover:to-[#0f4a24]"
+                        }`}
+                    >
+                      {isApplied ? "Applied ✓" : "Apply Now"}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-[#f3f7f4] text-gray-900 pt-24 pb-16">
@@ -237,7 +359,7 @@ export default function Dashboard({
                 Our support team is available 24/7
               </p>
               <a
-                href="https://wa.me/919876543210?text=Hi%20MYST,%20I%20need%20help%20with%20my%20loan%20match"
+                href="https://wa.me/919467101648?text=Hi%20MYST,%20I%20need%20help%20with%20my%20loan%20match"
                 target="_blank"
                 rel="noreferrer"
                 className="w-full mt-2 py-2 px-3 rounded-xl bg-white border border-green-300 text-green-800 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-green-50 transition-colors shadow-xs"
@@ -265,20 +387,23 @@ export default function Dashboard({
                   </p>
                 </div>
 
-                {/* Filter Tabs & Sort Row matching Image 09 */}
+                {/* Filter Tabs & Sort Row */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-gray-100">
 
-                  {/* Category Pills */}
+                  {/* 3 Distinct Category Pills + All Sections */}
                   <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
                     {[
-                      { id: "all", label: `All Lenders (${LENDERS_DATABASE.length})` },
-                      { id: "salaried", label: "Salaried Loans (10)" },
-                      { id: "self-employed", label: "Self Employed Loans (6)" },
-                      { id: "personal", label: "Personal Loans (4)" },
+                      { id: "all", label: `All Sections (${LENDERS_DATABASE.length})` },
+                      { id: "salaried", label: `Salaried (${categoryCounts.salaried})` },
+                      { id: "self_employed", label: `Self-Employed (${categoryCounts.self_employed})` },
+                      { id: "payday", label: `Payday Loans (${categoryCounts.payday})` },
                     ].map((tab) => (
                       <button
                         key={tab.id}
-                        onClick={() => setCategoryTab(tab.id as any)}
+                        onClick={() => {
+                          setCategoryTab(tab.id as "all" | LenderCategory);
+                          setVisibleCount(10);
+                        }}
                         className={`px-4 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${categoryTab === tab.id
                           ? "bg-gradient-to-r from-[#1a7a3c] to-[#156330] text-white shadow-[0_2px_10px_rgba(26,122,60,0.35)] ring-1 ring-white/20"
                           : "bg-gray-100 text-gray-600 hover:bg-gray-200/80 hover:text-gray-900"
@@ -306,119 +431,86 @@ export default function Dashboard({
 
                 </div>
 
-                {/* Table matching Image 09 */}
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-gray-200 text-[11px] font-bold uppercase tracking-wider text-gray-400">
-                        <th className="py-3 px-3">Lender</th>
-                        <th className="py-3 px-3">Loan Amount</th>
-                        <th className="py-3 px-3">Interest Rate (p.a.)</th>
-                        <th className="py-3 px-3">Approval Time</th>
-                        <th className="py-3 px-3 text-right">Action</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-100">
-                      {filteredLenders.slice(0, visibleCount).map((lender) => {
-                        const brand = getBankBranding(lender.name);
-                        const isApplied = appliedLenderIds.includes(lender.id);
+                {/* Categorized 3-Section View vs Single-Category Table View */}
+                {categoryTab === "all" ? (
+                  <div className="space-y-8">
+                    {sectionedLenders.map((section) => {
+                      const isExpanded = expandedSections[section.id];
+                      const shownLenders = isExpanded ? section.lenders : section.lenders.slice(0, 6);
 
-                        return (
-                          <tr
-                            key={lender.id}
-                            className="hover:bg-gray-50/80 transition-colors group"
-                          >
-                            {/* Lender Column */}
-                            <td className="py-4 px-3">
-                              <div className="flex items-center gap-3">
-                                {/* Bank Official Logo with Fallback */}
-                                <div className="w-10 h-10 rounded-xl bg-white border border-gray-200/90 shadow-xs flex items-center justify-center p-1.5 flex-shrink-0 overflow-hidden relative group-hover:border-green-400 transition-colors">
-                                  {lender.logo ? (
-                                    <img
-                                      src={lender.logo}
-                                      alt={lender.name}
-                                      className="w-full h-full object-contain"
-                                      onError={(e) => {
-                                        e.currentTarget.style.display = "none";
-                                        const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-                                        if (fallback) fallback.style.display = "flex";
-                                      }}
-                                    />
-                                  ) : null}
-                                  <div
-                                    style={{ display: lender.logo ? "none" : "flex" }}
-                                    className={`w-full h-full rounded-lg items-center justify-center font-black text-xs ${brand.bg} ${brand.text}`}
-                                  >
-                                    {brand.icon.substring(0, 3)}
-                                  </div>
-                                </div>
-                                <div>
-                                  <div className="font-bold text-sm text-gray-900 group-hover:text-green-700 transition-colors">
-                                    {lender.name}
-                                  </div>
-                                  <div className="text-[11px] text-gray-400 font-medium">
-                                    {lender.loanType}
-                                  </div>
-                                </div>
+                      return (
+                        <div
+                          key={section.id}
+                          className="rounded-2xl border border-gray-200/80 bg-gray-50/40 p-4 sm:p-5 space-y-4"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-200/70">
+                            <div>
+                              <div className="flex items-center gap-2.5 flex-wrap">
+                                <h2 className="text-base sm:text-lg font-extrabold text-gray-900">
+                                  {section.title}
+                                </h2>
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                  {section.lenders.length} {section.lenders.length === 1 ? "Lender" : "Lenders"}
+                                </span>
                               </div>
-                            </td>
+                              <p className="text-xs text-gray-500 mt-0.5">{section.subtitle}</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setCategoryTab(section.id)}
+                              className="text-xs font-bold text-[#1a7a3c] hover:underline whitespace-nowrap self-start sm:self-center cursor-pointer"
+                            >
+                              Focus {section.shortLabel} &rarr;
+                            </button>
+                          </div>
 
-                            {/* Loan Amount Column */}
-                            <td className="py-4 px-3 text-xs sm:text-sm font-semibold text-gray-800 whitespace-nowrap">
-                              ₹{lender.minAmount.toLocaleString()} – ₹{lender.maxAmount.toLocaleString()}
-                            </td>
+                          {renderLendersTable(shownLenders)}
 
-                            {/* Interest Rate Column */}
-                            <td className="py-4 px-3 text-xs sm:text-sm font-bold text-gray-900 whitespace-nowrap">
-                              {lender.interestRate}%
-                            </td>
-
-                            {/* Approval Time Column */}
-                            <td className="py-4 px-3 text-xs text-gray-600 whitespace-nowrap">
-                              {lender.approvalTime}
-                            </td>
-
-                            {/* Action Buttons Column */}
-                            <td className="py-4 px-3 text-right whitespace-nowrap">
-                              <div className="inline-flex items-center gap-2">
-                                <button
-                                  onClick={() => {
-                                    setSelectedLenderForDetails(lender);
-                                    setCalcAmount(Math.min(300000, lender.maxAmount));
-                                  }}
-                                  className="text-xs font-bold text-[#1a7a3c] hover:text-[#156330] hover:bg-emerald-50 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
-                                >
-                                  View Details
-                                </button>
-                                <button
-                                  onClick={() => handleApplyNow(lender)}
-                                  className={`px-4 py-2 rounded-xl text-xs font-bold shadow-[0_2px_10px_rgba(26,122,60,0.3)] hover:shadow-[0_4px_14px_rgba(26,122,60,0.5)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 cursor-pointer ${isApplied
-                                    ? "bg-gray-800 text-white shadow-none ring-0"
-                                    : "bg-gradient-to-r from-[#1a7a3c] to-[#156330] text-white hover:from-[#156330] hover:to-[#0f4a24]"
-                                    }`}
-                                >
-                                  {isApplied ? "Applied ✓" : "Apply Now"}
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Load More Lenders Button matching Image 09 */}
-                {visibleCount < filteredLenders.length && (
-                  <div className="pt-6 text-center">
-                    <button
-                      onClick={() => setVisibleCount((prev) => prev + 8)}
-                      className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold hover:bg-emerald-50 hover:border-[#1a7a3c] hover:text-[#1a7a3c] transition-all shadow-xs cursor-pointer"
-                    >
-                      <span>Load More Lenders</span>
-                      <ChevronDown size={14} />
-                    </button>
+                          {section.lenders.length > 6 && (
+                            <div className="text-center pt-1">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedSections((prev) => ({
+                                    ...prev,
+                                    [section.id]: !isExpanded,
+                                  }))
+                                }
+                                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl border border-gray-300 bg-white text-gray-700 text-xs font-bold hover:bg-emerald-50 hover:border-[#1a7a3c] hover:text-[#1a7a3c] transition-all cursor-pointer"
+                              >
+                                <span>
+                                  {isExpanded
+                                    ? `Show Fewer ${section.shortLabel} Lenders`
+                                    : `Show All ${section.lenders.length} ${section.shortLabel} Lenders`}
+                                </span>
+                                <ChevronDown
+                                  size={14}
+                                  className={isExpanded ? "rotate-180 transition-transform" : "transition-transform"}
+                                />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                   </div>
+                ) : (
+                  <>
+                    {/* Focused Single Category / Saved / Applied Table */}
+                    {renderLendersTable(filteredLenders.slice(0, visibleCount))}
+
+                    {visibleCount < filteredLenders.length && (
+                      <div className="pt-6 text-center">
+                        <button
+                          onClick={() => setVisibleCount((prev) => prev + 10)}
+                          className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-xl border border-gray-300 text-gray-700 text-xs font-bold hover:bg-emerald-50 hover:border-[#1a7a3c] hover:text-[#1a7a3c] transition-all shadow-xs cursor-pointer"
+                        >
+                          <span>Load More Lenders</span>
+                          <ChevronDown size={14} />
+                        </button>
+                      </div>
+                    )}
+                  </>
                 )}
 
               </div>
@@ -437,7 +529,9 @@ export default function Dashboard({
                         {userProfile.fullName || "Rahul Sharma"}
                       </h3>
                       <p className="text-xs text-gray-500">
-                        +91 {userProfile.mobile || "9876543210"} • Verified Profile
+                        {userProfile.email ||
+                          (userProfile.mobile ? `+91 ${userProfile.mobile}` : "contact@mystmoney.in")}{" "}
+                        • Verified Profile
                       </p>
                     </div>
                   </div>
@@ -504,17 +598,33 @@ export default function Dashboard({
             {activeNav === "support" && (
               <div className="space-y-4 text-left max-w-xl">
                 <h3 className="text-lg font-bold text-gray-900">Help & Support</h3>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-4 rounded-2xl border border-gray-200 bg-white text-center space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <a
+                    href="tel:+919467101648"
+                    className="p-4 rounded-2xl border border-gray-200 bg-white text-center space-y-2 hover:border-green-300 transition-colors"
+                  >
                     <PhoneCall size={20} className="mx-auto text-green-700" />
-                    <div className="text-xs font-bold text-gray-900">1800-419-MYST</div>
-                    <p className="text-[11px] text-gray-500">Toll-free customer care</p>
-                  </div>
-                  <div className="p-4 rounded-2xl border border-gray-200 bg-white text-center space-y-2">
+                    <div className="text-xs font-bold text-gray-900">+91 9467101648</div>
+                    <p className="text-[11px] text-gray-500">Customer care helpline</p>
+                  </a>
+                  <a
+                    href="https://wa.me/919467101648?text=Hi%20MYST,%20I%20need%20help%20with%20my%20loan%20match"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="p-4 rounded-2xl border border-gray-200 bg-white text-center space-y-2 hover:border-green-300 transition-colors"
+                  >
                     <FaWhatsapp size={22} className="mx-auto text-green-600" />
                     <div className="text-xs font-bold text-gray-900">WhatsApp Help</div>
                     <p className="text-[11px] text-gray-500">Instant chat advisor</p>
-                  </div>
+                  </a>
+                  <a
+                    href="mailto:contact@mystmoney.in"
+                    className="p-4 rounded-2xl border border-gray-200 bg-white text-center space-y-2 hover:border-green-300 transition-colors"
+                  >
+                    <MessageSquare size={20} className="mx-auto text-green-700" />
+                    <div className="text-xs font-bold text-gray-900">contact@mystmoney.in</div>
+                    <p className="text-[11px] text-gray-500">Official support email</p>
+                  </a>
                 </div>
               </div>
             )}

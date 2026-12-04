@@ -42,28 +42,29 @@ export default function Home() {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const [evaluationRunId, setEvaluationRunId] = useState(0);
   const [selectedCategoryModal, setSelectedCategoryModal] = useState<string | null>(null);
   const [legalModal, setLegalModal] = useState<{ isOpen: boolean; type: "privacy" | "terms" }>({
     isOpen: false,
     type: "privacy",
   });
 
-  const [initialMobile, setInitialMobile] = useState("");
+  const [initialEmail, setInitialEmail] = useState("");
 
   // Flow handlers
-  const handleStartAuth = (mobileInput?: string) => {
+  const handleStartAuth = (emailInput?: string) => {
     if (isLoggedIn) {
       goToDashboard();
       return;
     }
-    if (mobileInput) {
-      setInitialMobile(mobileInput);
+    if (emailInput) {
+      setInitialEmail(emailInput);
     }
     setIsAuthOpen(true);
   };
 
-  const handleAuthSuccess = (verifiedMobile: string) => {
-    loginSuccess(verifiedMobile);
+  const handleAuthSuccess = (verifiedEmail: string) => {
+    loginSuccess(verifiedEmail);
     setIsAuthOpen(false);
 
     if (userProfile.hasPaidAssessment) {
@@ -76,6 +77,7 @@ export default function Home() {
   const handleProfileComplete = (updatedDetails: Partial<UserProfile>) => {
     completeProfile(updatedDetails);
     setIsProfileOpen(false);
+    setEvaluationRunId((prev) => prev + 1);
     setIsPaymentOpen(true);
   };
 
@@ -166,11 +168,11 @@ export default function Home() {
       {/* 16. Floating Action Buttons: WhatsApp, Call, Scroll To Top/Bottom */}
       <FloatingActions />
 
-      {/* Modal 1: Mobile Login & 6-Digit OTP (Images 02 & 03) */}
+      {/* Modal 1: Email Login & 6-Digit OTP */}
       <AuthModal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
-        initialMobile={initialMobile}
+        initialEmail={initialEmail}
         onSuccess={handleAuthSuccess}
       />
 
@@ -178,15 +180,17 @@ export default function Home() {
       <ProfileModal
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
-        mobile={userProfile.mobile || initialMobile}
+        email={userProfile.email || initialEmail}
+        mobile={userProfile.mobile || ""}
         onComplete={handleProfileComplete}
       />
 
-      {/* Modal 3: ₹99 Assessment Fee Card (Image 08) */}
+      {/* Modal 3: Profile Evaluation + ₹99 Assessment Fee Card */}
       <PaymentModal
         isOpen={isPaymentOpen}
         onClose={() => setIsPaymentOpen(false)}
         userProfile={userProfile}
+        evaluationRunId={evaluationRunId}
         onPaymentSuccess={handlePaymentSuccess}
       />
 

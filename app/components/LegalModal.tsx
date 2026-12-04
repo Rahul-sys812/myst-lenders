@@ -52,7 +52,7 @@ export default function LegalModal({ isOpen, type, onClose }: LegalModalProps) {
               </p>
               <h4 className="font-bold text-gray-900">4. Data Deletion Rights</h4>
               <p>
-                You may request immediate erasure of your profile and data by emailing privacy@mystlender.com at any time.
+                You may request immediate erasure of your profile and data by emailing contact@mystmoney.in at any time.
               </p>
             </>
           ) : (
@@ -74,7 +74,7 @@ export default function LegalModal({ isOpen, type, onClose }: LegalModalProps) {
               </p>
               <h4 className="font-bold text-gray-900">4. Grievance Redressal Officer</h4>
               <p>
-                In compliance with Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, contact: Grievance Officer, Level 7, Cyber City, Gurugram. Email: grievance@mystlender.com.
+                In compliance with Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, contact: Grievance Officer, 167, Rattakhera, PO Kuttabadh, Sirsa, Haryana, 125055, India. Email: contact@mystmoney.in | Phone: +91 9467101648.
               </p>
             </>
           )}

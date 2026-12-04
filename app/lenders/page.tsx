@@ -1,22 +1,20 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
+import { useState, useEffect, useMemo } from "react";
 import PageWrapper from "../components/PageWrapper";
 import SubpageHeader from "../components/SubpageHeader";
-import { LENDERS_DATABASE } from "../data/lenders";
+import {
+  LENDERS_DATABASE,
+  LENDER_SECTIONS,
+  normalizeLenderCategory,
+} from "../data/lenders";
 import {
   Search,
-  ShieldCheck,
   ArrowRight,
   ExternalLink,
   Star,
   Lock,
   Unlock,
-  CheckCircle2,
-  Sparkles,
-  AlertCircle,
-  Building2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
@@ -24,7 +22,7 @@ import { motion } from "framer-motion";
 import AuthModal from "../components/AuthModal";
 import ProfileModal from "../components/ProfileModal";
 import PaymentModal from "../components/PaymentModal";
-import { UserProfile } from "../types";
+import { Lender, LenderCategory, UserProfile } from "../types";
 import { AnimatedCtaBanner, ScrollReveal } from "../components/MotionPrimitives";
 
 export default function LendersDirectoryPage() {
@@ -38,10 +36,10 @@ export default function LendersDirectoryPage() {
   } = useAuth();
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterCategory, setFilterCategory] = useState<"all" | "salaried" | "business" | "instant">("all");
-  const [lendersList, setLendersList] = useState(LENDERS_DATABASE);
+  const [filterCategory, setFilterCategory] = useState<"all" | LenderCategory>("all");
+  const [lendersList, setLendersList] = useState<Lender[]>(LENDERS_DATABASE);
 
-  // Auto-sync dynamic rates from Supabase database or static seed
+  // Auto-sync dynamic rates from Supabase database with strict category normalization
   useEffect(() => {
     async function loadLiveLenders() {
       if (isSupabaseConfigured()) {
@@ -52,7 +50,12 @@ export default function LendersDirectoryPage() {
             .order("rating", { ascending: false });
 
           if (!error && Array.isArray(data) && data.length > 0) {
-            setLendersList(data as any);
+            setLendersList(
+              data.map((row: any) => ({
+                ...row,
+                category: normalizeLenderCategory(row?.category, row?.id),
+              }))
+            );
           }
         } catch {
           // silently fallback to LENDERS_DATABASE
@@ -66,7 +69,9 @@ export default function LendersDirectoryPage() {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
-  const [initialMobile, setInitialMobile] = useState("");
+  const [evaluateOnPaymentOpen, setEvaluateOnPaymentOpen] = useState(true);
+  const [evaluationRunId, setEvaluationRunId] = useState(0);
+  const [initialEmail, setInitialEmail] = useState("");
 
   // Business gate: Only unlocked if user is logged in AND has paid the ₹99 assessment fee
   const isUnlocked = Boolean(isLoggedIn && userProfile.hasPaidAssessment);
@@ -80,6 +85,7 @@ export default function LendersDirectoryPage() {
       if (!userProfile.panNumber) {
         setIsProfileOpen(true);
       } else {
+        setEvaluateOnPaymentOpen(false);
         setIsPaymentOpen(true);
       }
       return;
@@ -87,8 +93,8 @@ export default function LendersDirectoryPage() {
     goToDashboard();
   };
 
-  const handleAuthSuccess = (verifiedMobile: string) => {
-    loginSuccess(verifiedMobile);
+  const handleAuthSuccess = (verifiedEmail: string) => {
+    loginSuccess(verifiedEmail);
     setIsAuthOpen(false);
     if (!userProfile.hasPaidAssessment) {
       setIsProfileOpen(true);
@@ -98,6 +104,8 @@ export default function LendersDirectoryPage() {
   const handleProfileComplete = (updatedDetails: Partial<UserProfile>) => {
     completeProfile(updatedDetails);
     setIsProfileOpen(false);
+    setEvaluateOnPaymentOpen(true);
+    setEvaluationRunId((prev) => prev + 1);
     setIsPaymentOpen(true);
   };
 
@@ -106,14 +114,196 @@ export default function LendersDirectoryPage() {
     setIsPaymentOpen(false);
   };
 
-  const filteredLenders = lendersList.filter((lender) => {
-    const matchesSearch =
-      lender.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      lender.loanType.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory =
-      filterCategory === "all" ? true : lender.category === filterCategory;
-    return matchesSearch && matchesCategory;
-  });
+  const categoryCounts = useMemo(() => {
+    const counts: Record<LenderCategory, number> = {
+      salaried: 0,
+      self_employed: 0,
+      payday: 0,
+    };
+    for (const lender of lendersList) {
+      counts[normalizeLenderCategory(lender.category, lender.id)] += 1;
+    }
+    return counts;
+  }, [lendersList]);
+
+  const sectionsToRender = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    const targetSections =
+      filterCategory === "all"
+        ? LENDER_SECTIONS
+        : LENDER_SECTIONS.filter((sec) => sec.id === filterCategory);
+
+    return targetSections
+      .map((section) => {
+        const matched = lendersList.filter((lender) => {
+          if (normalizeLenderCategory(lender.category, lender.id) !== section.id) return false;
+          if (!q) return true;
+          return (
+            lender.name.toLowerCase().includes(q) ||
+            lender.loanType.toLowerCase().includes(q)
+          );
+        });
+        return {
+          ...section,
+          lenders: matched,
+        };
+      })
+      .filter((sec) => filterCategory !== "all" || sec.lenders.length > 0);
+  }, [lendersList, filterCategory, searchTerm]);
+
+  const renderLenderCard = (lender: Lender, idx: number) => (
+    <motion.div
+      key={lender.id}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.04 }}
+      transition={{ duration: 0.4, delay: Math.min(idx % 6, 5) * 0.05 }}
+      whileHover={{ y: isUnlocked ? -5 : -2 }}
+      className={`p-6 rounded-3xl bg-white border transition-shadow duration-300 flex flex-col justify-between space-y-5 group ${
+        isUnlocked
+          ? "border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-xl hover:border-emerald-300"
+          : "border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:border-slate-300"
+      }`}
+    >
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 rounded-2xl bg-white border border-gray-200 p-1.5 flex items-center justify-center shadow-xs overflow-hidden flex-shrink-0 relative">
+              {lender.logo ? (
+                <img
+                  src={lender.logo}
+                  alt={lender.name}
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                    const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+                    if (fallback) fallback.style.display = "flex";
+                  }}
+                />
+              ) : null}
+              <div
+                style={{ display: lender.logo ? "none" : "flex" }}
+                className="w-full h-full rounded-xl bg-[#031109] text-emerald-400 font-black text-sm items-center justify-center font-mono"
+              >
+                {lender.name.substring(0, 2).toUpperCase()}
+              </div>
+            </div>
+            <div>
+              <h3 className="text-base font-extrabold text-slate-950 group-hover:text-[#1a7a3c] transition-colors leading-snug">
+                {lender.name}
+              </h3>
+              <span className="text-[11px] font-mono uppercase tracking-wider text-slate-600 font-bold">
+                {lender.badge || lender.loanType}
+              </span>
+            </div>
+          </div>
+
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-[#1a7a3c] font-bold border border-emerald-200">
+            RBI Verified
+          </span>
+        </div>
+
+        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 grid grid-cols-2 gap-3 font-mono text-xs relative overflow-hidden">
+          {isUnlocked ? (
+            <>
+              <div>
+                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
+                  Interest Rate
+                </span>
+                <span className="font-black text-[#1a7a3c] text-sm">
+                  {lender.interestRateDisplay}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
+                  Max Amount
+                </span>
+                <span className="font-black text-slate-950 text-sm">
+                  ₹{(lender.maxAmount / 100000).toFixed(1)} Lakhs
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
+                  Tenure
+                </span>
+                <span className="font-bold text-slate-900">{lender.tenureMonths}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
+                  Disbursal
+                </span>
+                <span className="font-bold text-slate-900">{lender.approvalTime}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div>
+                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
+                  Interest Rate
+                </span>
+                <span className="font-extrabold text-slate-700 text-sm tracking-wider flex items-center gap-1 select-none">
+                  <Lock size={11} className="text-emerald-700" />
+                  •••• p.a.
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
+                  Max Amount
+                </span>
+                <span className="font-extrabold text-slate-700 text-sm tracking-wider flex items-center gap-1 select-none">
+                  <Lock size={11} className="text-emerald-700" />
+                  ₹••• Lakhs
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
+                  Tenure
+                </span>
+                <span className="font-bold text-slate-700 select-none">•• to •• Months</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
+                  Disbursal
+                </span>
+                <span className="font-bold text-slate-700 select-none">•• Mins/Hours</span>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 text-xs text-amber-500 font-bold">
+          <Star size={13} className="fill-amber-400 text-amber-400" />
+          <span>{lender.rating}</span>
+          <span className="text-slate-700 font-semibold">
+            ({lender.reviewsCount.toLocaleString("en-IN")} reviews)
+          </span>
+        </div>
+      </div>
+
+      <div className="pt-2 border-t border-gray-100">
+        {isUnlocked ? (
+          <a
+            href={lender.applyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1a7a3c] to-[#156330] hover:from-[#156330] hover:to-[#0f4a24] text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md cursor-pointer"
+          >
+            <span>Apply on Bank Portal</span>
+            <ExternalLink size={13} />
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={handleStartUnlock}
+            className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-900 hover:text-[#1a7a3c] font-bold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200 hover:border-emerald-300 cursor-pointer"
+          >
+            <Lock size={12} className="text-[#1a7a3c]" />
+            <span>Unlock Rates &amp; Offers (₹99)</span>
+          </button>
+        )}
+      </div>
+    </motion.div>
+  );
 
   return (
     <PageWrapper>
@@ -130,9 +320,6 @@ export default function LendersDirectoryPage() {
       <section className="py-16 lg:py-24 bg-[#f8fbf9] relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           
-          {/* =========================================================================
-              ANIMATED GATE NOTICE BANNER (Locked vs Unlocked State)
-              ========================================================================= */}
           {!isUnlocked ? (
             <AnimatedCtaBanner
               eyebrow="Confidential Pre-Approved Rates & Direct Links"
@@ -155,7 +342,7 @@ export default function LendersDirectoryPage() {
                     Directory Unlocked — ₹99 Assessment Fee Active
                   </h3>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    You have complete access to all 38+ RBI-registered lenders with live interest rates, credit limits, and direct bank portal redirect links.
+                    You have complete access to all categorized RBI-registered lenders with live interest rates, credit limits, and direct bank portal redirect links.
                   </p>
                 </div>
               </div>
@@ -169,10 +356,8 @@ export default function LendersDirectoryPage() {
             </ScrollReveal>
           )}
 
-          {/* Search & Filter Bar */}
+          {/* Search & 3-Category Filter Bar */}
           <div className="p-6 rounded-3xl bg-white border border-gray-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-            
-            {/* Search Input */}
             <div className="relative w-full md:w-96">
               <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
               <input
@@ -184,189 +369,58 @@ export default function LendersDirectoryPage() {
               />
             </div>
 
-            {/* Filter Pills */}
             <div className="flex items-center gap-2 w-full md:w-auto font-mono text-xs flex-wrap">
-              <button
-                onClick={() => setFilterCategory("all")}
-                className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
-                  filterCategory === "all"
-                    ? "bg-[#1a7a3c] text-white shadow-sm"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                All Lenders ({lendersList.length})
-              </button>
-              <button
-                onClick={() => setFilterCategory("salaried")}
-                className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
-                  filterCategory === "salaried"
-                    ? "bg-[#1a7a3c] text-white shadow-sm"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                Salaried
-              </button>
-              <button
-                onClick={() => setFilterCategory("business")}
-                className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
-                  filterCategory === "business"
-                    ? "bg-[#1a7a3c] text-white shadow-sm"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                Business
-              </button>
-              <button
-                onClick={() => setFilterCategory("instant")}
-                className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
-                  filterCategory === "instant"
-                    ? "bg-[#1a7a3c] text-white shadow-sm"
-                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                }`}
-              >
-                Instant Micro
-              </button>
+              {[
+                { id: "all", label: `All Sections (${lendersList.length})` },
+                { id: "salaried", label: `Salaried (${categoryCounts.salaried})` },
+                { id: "self_employed", label: `Self-Employed (${categoryCounts.self_employed})` },
+                { id: "payday", label: `Payday Loans (${categoryCounts.payday})` },
+              ].map((pill) => (
+                <button
+                  key={pill.id}
+                  onClick={() => setFilterCategory(pill.id as "all" | LenderCategory)}
+                  className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
+                    filterCategory === pill.id
+                      ? "bg-[#1a7a3c] text-white shadow-sm"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                >
+                  {pill.label}
+                </button>
+              ))}
             </div>
-
           </div>
 
-          {/* Lenders Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredLenders.map((lender, idx) => (
-              <motion.div
-                key={lender.id}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.04 }}
-                transition={{ duration: 0.4, delay: Math.min(idx % 6, 5) * 0.05 }}
-                whileHover={{ y: isUnlocked ? -5 : -2 }}
-                className={`p-6 rounded-3xl bg-white border transition-shadow duration-300 flex flex-col justify-between space-y-5 group ${
-                  isUnlocked
-                    ? "border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-xl hover:border-emerald-300"
-                    : "border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:border-slate-300"
-                }`}
-              >
-                <div className="space-y-4">
-                  {/* Top Header */}
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-white border border-gray-200 p-1.5 flex items-center justify-center shadow-xs overflow-hidden flex-shrink-0 relative">
-                        {lender.logo ? (
-                          <img
-                            src={lender.logo}
-                            alt={lender.name}
-                            className="w-full h-full object-contain"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                              const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-                              if (fallback) fallback.style.display = "flex";
-                            }}
-                          />
-                        ) : null}
-                        <div
-                          style={{ display: lender.logo ? "none" : "flex" }}
-                          className="w-full h-full rounded-xl bg-[#031109] text-emerald-400 font-black text-sm items-center justify-center font-mono"
-                        >
-                          {lender.name.substring(0, 2).toUpperCase()}
-                        </div>
-                      </div>
-                      <div>
-                        <h3 className="text-base font-extrabold text-slate-950 group-hover:text-[#1a7a3c] transition-colors leading-snug">
-                          {lender.name}
-                        </h3>
-                        <span className="text-[11px] font-mono uppercase tracking-wider text-slate-600 font-bold">
-                          {lender.badge || lender.loanType}
+          {/* Distinct Categorized Lender Sections */}
+          {sectionsToRender.length === 0 ? (
+            <div className="p-10 rounded-3xl bg-white border border-gray-200 text-center text-sm text-gray-500">
+              No matching lenders found for your current search filter.
+            </div>
+          ) : (
+            <div className="space-y-12">
+              {sectionsToRender.map((section) => (
+                <div key={section.id} className="space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-gray-200">
+                    <div>
+                      <div className="flex items-center gap-2.5 flex-wrap">
+                        <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
+                          {section.title}
+                        </h2>
+                        <span className="px-3 py-0.5 rounded-full bg-emerald-100 text-[#1a7a3c] text-xs font-bold border border-emerald-200">
+                          {section.lenders.length} {section.lenders.length === 1 ? "Lender" : "Lenders"}
                         </span>
                       </div>
+                      <p className="text-xs sm:text-sm text-gray-600 mt-1">{section.subtitle}</p>
                     </div>
-
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-[#1a7a3c] font-bold border border-emerald-200">
-                      RBI Verified
-                    </span>
                   </div>
 
-                  {/* Highlights Grid — Gated or Unlocked */}
-                  <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 grid grid-cols-2 gap-3 font-mono text-xs relative overflow-hidden">
-                    {isUnlocked ? (
-                      <>
-                        <div>
-                          <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">Interest Rate</span>
-                          <span className="font-black text-[#1a7a3c] text-sm">{lender.interestRateDisplay}</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">Max Amount</span>
-                          <span className="font-black text-slate-950 text-sm">₹{(lender.maxAmount / 100000).toFixed(1)} Lakhs</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">Tenure</span>
-                          <span className="font-bold text-slate-900">{lender.tenureMonths}</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">Disbursal</span>
-                          <span className="font-bold text-slate-900">{lender.approvalTime}</span>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <div>
-                          <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">Interest Rate</span>
-                          <span className="font-extrabold text-slate-700 text-sm tracking-wider flex items-center gap-1 select-none">
-                            <Lock size={11} className="text-emerald-700" />
-                            •••• p.a.
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">Max Amount</span>
-                          <span className="font-extrabold text-slate-700 text-sm tracking-wider flex items-center gap-1 select-none">
-                            <Lock size={11} className="text-emerald-700" />
-                            ₹••• Lakhs
-                          </span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">Tenure</span>
-                          <span className="font-bold text-slate-700 select-none">•• to •• Months</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">Disbursal</span>
-                          <span className="font-bold text-slate-700 select-none">•• Mins/Hours</span>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-1.5 text-xs text-amber-500 font-bold">
-                    <Star size={13} className="fill-amber-400 text-amber-400" />
-                    <span>{lender.rating}</span>
-                    <span className="text-slate-700 font-semibold">({lender.reviewsCount.toLocaleString("en-IN")} reviews)</span>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {section.lenders.map((lender, idx) => renderLenderCard(lender, idx))}
                   </div>
                 </div>
-
-                {/* Bottom Action Button — Gated vs Unlocked */}
-                <div className="pt-2 border-t border-gray-100">
-                  {isUnlocked ? (
-                    <a
-                      href={lender.applyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1a7a3c] to-[#156330] hover:from-[#156330] hover:to-[#0f4a24] text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md cursor-pointer"
-                    >
-                      <span>Apply on Bank Portal</span>
-                      <ExternalLink size={13} />
-                    </a>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleStartUnlock}
-                      className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-900 hover:text-[#1a7a3c] font-bold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200 hover:border-emerald-300 cursor-pointer"
-                    >
-                      <Lock size={12} className="text-[#1a7a3c]" />
-                      <span>Unlock Rates & Offers (₹99)</span>
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
         </div>
       </section>
@@ -375,14 +429,15 @@ export default function LendersDirectoryPage() {
       <AuthModal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
-        initialMobile={initialMobile}
+        initialEmail={initialEmail}
         onSuccess={handleAuthSuccess}
       />
 
       <ProfileModal
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
-        mobile={userProfile.mobile || initialMobile}
+        email={userProfile.email || initialEmail}
+        mobile={userProfile.mobile || ""}
         onComplete={handleProfileComplete}
       />
 
@@ -390,6 +445,8 @@ export default function LendersDirectoryPage() {
         isOpen={isPaymentOpen}
         onClose={() => setIsPaymentOpen(false)}
         userProfile={userProfile}
+        evaluateProfile={evaluateOnPaymentOpen}
+        evaluationRunId={evaluationRunId}
         onPaymentSuccess={handlePaymentSuccess}
       />
     </PageWrapper>

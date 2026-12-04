@@ -64,11 +64,11 @@ export default function GrievancePage() {
               <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-gray-700 pt-2 border-t border-gray-100">
                 <div className="flex items-center gap-1.5">
                   <Mail size={14} className="text-emerald-600" />
-                  <span>support@mystlender.in</span>
+                  <span>contact@mystmoney.in</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Phone size={14} className="text-emerald-600" />
-                  <span>+91 75258 90345 / +91 92884 70344</span>
+                  <span>+91 9467101648</span>
                 </div>
               </div>
             </div>
@@ -93,8 +93,9 @@ export default function GrievancePage() {
                 <p><strong>Name:</strong> Mr. Raghavan Nair</p>
                 <p><strong>Designation:</strong> Head of Regulatory Compliance & Grievance Officer</p>
                 <p><strong>Entity:</strong> MYST Technologies Pvt. Ltd.</p>
-                <p><strong>Office Address:</strong> Unit 704, Level 7, Platina Tower, Bandra Kurla Complex (BKC), Mumbai - 400051</p>
-                <p><strong>Email:</strong> grievance@mystlender.in</p>
+                <p><strong>Office Address:</strong> 167, Rattakhera, PO Kuttabadh, Sirsa, Haryana, 125055, India</p>
+                <p><strong>Email:</strong> contact@mystmoney.in</p>
+                <p><strong>Phone:</strong> +91 9467101648</p>
                 <p><strong>Working Hours:</strong> Monday through Saturday, 9:30 AM to 6:30 PM IST</p>
               </div>
             </div>

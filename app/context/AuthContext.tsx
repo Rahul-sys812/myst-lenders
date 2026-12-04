@@ -6,6 +6,7 @@ import { UserProfile, FlowState } from "../types";
 import { MotionProvider } from "../components/MotionPrimitives";
 
 export const defaultUserProfile: UserProfile = {
+  email: "",
   mobile: "",
   isVerified: false,
   fullName: "",
@@ -31,7 +32,7 @@ interface AuthContextType {
   setFlowState: (flow: FlowState) => void;
   goToHome: () => void;
   goToDashboard: () => void;
-  loginSuccess: (verifiedMobile: string) => void;
+  loginSuccess: (verifiedEmail: string) => void;
   completeProfile: (updatedDetails: Partial<UserProfile>) => void;
   completePayment: (paymentId: string) => void;
   logout: () => void;
@@ -95,8 +96,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, []);
 
-  // Compute login status
-  const isLoggedIn = Boolean(userProfile?.hasPaidAssessment || (userProfile?.isVerified && userProfile?.mobile));
+  // Compute login status (primary auth via verified email, backward compatible with existing mobile sessions)
+  const isLoggedIn = Boolean(
+    userProfile?.hasPaidAssessment ||
+      (userProfile?.isVerified && (userProfile?.email || userProfile?.mobile))
+  );
 
   // Navigation helpers
   const goToHome = useCallback(() => {
@@ -124,11 +128,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [pathname, router, setFlowState]);
 
   const loginSuccess = useCallback(
-    (verifiedMobile: string) => {
+    (verifiedEmail: string) => {
+      const normalizedEmail = (verifiedEmail || "").trim().toLowerCase();
       setUserProfile((prev) => {
         const updated = {
           ...prev,
-          mobile: verifiedMobile,
+          email: normalizedEmail,
           isVerified: true,
         };
         saveProfile(updated);

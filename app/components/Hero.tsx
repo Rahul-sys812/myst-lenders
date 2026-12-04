@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 interface HeroProps {
-  onStartAuth: (initialMobile?: string) => void;
+  onStartAuth: (initialEmail?: string) => void;
 }
 
 const slides = [

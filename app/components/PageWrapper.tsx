@@ -30,24 +30,25 @@ export default function PageWrapper({ children }: PageWrapperProps) {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const [evaluationRunId, setEvaluationRunId] = useState(0);
   const [legalModal, setLegalModal] = useState<{ isOpen: boolean; type: "privacy" | "terms" }>({
     isOpen: false,
     type: "privacy",
   });
 
-  const [initialMobile, setInitialMobile] = useState("");
+  const [initialEmail, setInitialEmail] = useState("");
 
-  const handleStartAuth = (mobileInput?: string) => {
+  const handleStartAuth = (emailInput?: string) => {
     if (isLoggedIn) {
       goToDashboard();
       return;
     }
-    if (mobileInput) setInitialMobile(mobileInput);
+    if (emailInput) setInitialEmail(emailInput);
     setIsAuthOpen(true);
   };
 
-  const handleAuthSuccess = (verifiedMobile: string) => {
-    loginSuccess(verifiedMobile);
+  const handleAuthSuccess = (verifiedEmail: string) => {
+    loginSuccess(verifiedEmail);
     setIsAuthOpen(false);
     if (userProfile.hasPaidAssessment) {
       goToDashboard();
@@ -59,6 +60,7 @@ export default function PageWrapper({ children }: PageWrapperProps) {
   const handleProfileComplete = (updatedDetails: Partial<UserProfile>) => {
     completeProfile(updatedDetails);
     setIsProfileOpen(false);
+    setEvaluationRunId((prev) => prev + 1);
     setIsPaymentOpen(true);
   };
 
@@ -93,19 +95,21 @@ export default function PageWrapper({ children }: PageWrapperProps) {
       <AuthModal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
-        initialMobile={initialMobile}
+        initialEmail={initialEmail}
         onSuccess={handleAuthSuccess}
       />
       <ProfileModal
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
-        mobile={userProfile.mobile || initialMobile}
+        email={userProfile.email || initialEmail}
+        mobile={userProfile.mobile || ""}
         onComplete={handleProfileComplete}
       />
       <PaymentModal
         isOpen={isPaymentOpen}
         onClose={() => setIsPaymentOpen(false)}
         userProfile={userProfile}
+        evaluationRunId={evaluationRunId}
         onPaymentSuccess={handlePaymentSuccess}
       />
       <LegalModal

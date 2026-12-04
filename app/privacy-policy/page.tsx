@@ -62,7 +62,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600">
                 <li><strong>Identity & KYC Details:</strong> Full Legal Name, Date of Birth, Gender, PAN (Permanent Account Number), and Aadhaar number (masked/encrypted).</li>
-                <li><strong>Contact Information:</strong> Verified Mobile Number (authenticated via Fast2SMS 6-digit OTP) and personal Email Address.</li>
+                <li><strong>Contact Information:</strong> Verified Email Address (authenticated via 6-digit Email OTP) and optional Mobile Number.</li>
                 <li><strong>Income & Employment Data:</strong> Employment Type (Salaried vs. Self-Employed/MSME), Monthly In-Hand Salary / Annual Business Turnover, Primary Salary Account Bank, and Existing Monthly EMIs.</li>
                 <li><strong>Borrowing Requirement:</strong> Desired Loan Amount and Preferred Tenure.</li>
                 <li><strong>Technical Data:</strong> Browser user-agent, IP address, and transaction timestamp for audit log compliance under the Information Technology Act, 2000.</li>
@@ -111,7 +111,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600">
                 <li><strong>Right to Withdraw Consent:</strong> You may revoke consent for lender discovery at any time.</li>
-                <li><strong>Right to Data Erasure (Right to be Forgotten):</strong> You may request complete deletion of your profile and data records from our secure servers by emailing <span className="font-mono text-slate-900 font-semibold">privacy@mystlender.in</span>. Requests are processed within 48 business hours.</li>
+                <li><strong>Right to Data Erasure (Right to be Forgotten):</strong> You may request complete deletion of your profile and data records from our secure servers by emailing <span className="font-mono text-slate-900 font-semibold">contact@mystmoney.in</span>. Requests are processed within 48 business hours.</li>
                 <li><strong>Right of Rectification:</strong> You may update or correct inaccurate profile details from your borrower dashboard.</li>
               </ul>
             </div>
@@ -130,9 +130,9 @@ export default function PrivacyPolicyPage() {
                 <p><strong>Name:</strong> Mr. Raghavan Nair</p>
                 <p><strong>Designation:</strong> Chief Compliance & Grievance Redressal Officer</p>
                 <p><strong>Entity:</strong> MYST Technologies Pvt. Ltd.</p>
-                <p><strong>Registered Office:</strong> Level 7, Cyber City, Bandra Kurla Complex (BKC), Mumbai, Maharashtra 400051</p>
-                <p><strong>Email:</strong> grievance@mystlender.in</p>
-                <p><strong>Support Desk:</strong> +91 75258 90345 (Mon - Sat, 9:30 AM to 6:30 PM IST)</p>
+                <p><strong>Registered Office:</strong> 167, Rattakhera, PO Kuttabadh, Sirsa, Haryana, 125055, India</p>
+                <p><strong>Email:</strong> contact@mystmoney.in</p>
+                <p><strong>Support Desk:</strong> +91 9467101648 (Mon - Sat, 9:30 AM to 6:30 PM IST)</p>
               </div>
             </div>
 

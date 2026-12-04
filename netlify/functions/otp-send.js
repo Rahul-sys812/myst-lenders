@@ -1,10 +1,12 @@
 const crypto = require("crypto");
 const {
-  normalizeIndianMobile,
+  OTP_TTL_SECONDS,
+  normalizeEmail,
   generateOtpToken,
+  saveOtp,
   getOtpCooldownRemainingSeconds,
   markOtpSentCooldown,
-  dispatchFast2SmsOtp,
+  dispatchEmailOtp,
   jsonResponse,
 } = require("./_shared/otp-utils");
 
@@ -24,15 +26,22 @@ exports.handler = async function (event) {
       return jsonResponse(400, { success: false, message: "Invalid JSON request body." });
     }
 
-    const cleanMobile = normalizeIndianMobile(body.mobile);
-    if (!cleanMobile) {
+    const rawEmail =
+      typeof body.email === "string"
+        ? body.email
+        : typeof body.identifier === "string"
+          ? body.identifier
+          : "";
+    const cleanEmail = normalizeEmail(rawEmail);
+
+    if (!cleanEmail) {
       return jsonResponse(400, {
         success: false,
-        message: "Please provide a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.",
+        message: "Please provide a valid email address.",
       });
     }
 
-    const waitSeconds = getOtpCooldownRemainingSeconds(cleanMobile);
+    const waitSeconds = getOtpCooldownRemainingSeconds(cleanEmail);
     if (waitSeconds > 0) {
       return jsonResponse(429, {
         success: false,
@@ -41,7 +50,7 @@ exports.handler = async function (event) {
     }
 
     const otp = crypto.randomInt(100000, 1000000).toString();
-    const dispatchResult = await dispatchFast2SmsOtp(cleanMobile, otp);
+    const dispatchResult = await dispatchEmailOtp(cleanEmail, otp);
 
     if (!dispatchResult.ok) {
       return jsonResponse(dispatchResult.status, {
@@ -50,20 +59,23 @@ exports.handler = async function (event) {
       });
     }
 
-    const token = generateOtpToken(cleanMobile, otp, 600);
-    markOtpSentCooldown(cleanMobile);
+    const token = generateOtpToken(cleanEmail, otp, OTP_TTL_SECONDS);
+    saveOtp(cleanEmail, otp, OTP_TTL_SECONDS);
+    markOtpSentCooldown(cleanEmail);
 
     return jsonResponse(200, {
       success: true,
-      message: `OTP sent successfully to +91 ${cleanMobile}`,
+      message: `OTP sent successfully to ${cleanEmail}`,
+      email: cleanEmail,
       token,
       provider: dispatchResult.provider,
+      expiresInSeconds: OTP_TTL_SECONDS,
     });
   } catch {
-    console.error("Netlify OTP Send Error");
+    console.error("Netlify Email OTP Send Error");
     return jsonResponse(500, {
       success: false,
-      message: "Internal server error while sending OTP.",
+      message: "Internal server error while sending OTP email.",
     });
   }
 };

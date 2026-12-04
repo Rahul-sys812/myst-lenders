@@ -311,22 +311,20 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
                 GET IN TOUCH
               </h5>
               
-              <div className="space-y-2 text-xs text-gray-300 font-mono">
+              <div className="space-y-2.5 text-xs text-gray-300 font-mono">
                 <div>
-                  <a href="tel:+917525890345" className="hover:text-emerald-400 transition-colors block">
-                    +91 75258 90345
+                  <a href="tel:+919467101648" className="hover:text-emerald-400 transition-colors block">
+                    +91 9467101648
                   </a>
                 </div>
                 <div>
-                  <a href="tel:+919288470344" className="hover:text-emerald-400 transition-colors block">
-                    +91 92884 70344
+                  <a href="mailto:contact@mystmoney.in" className="hover:text-emerald-400 transition-colors block">
+                    contact@mystmoney.in
                   </a>
                 </div>
-                <div>
-                  <a href="mailto:info@mystlender.in" className="hover:text-emerald-400 transition-colors block">
-                    info@mystlender.in
-                  </a>
-                </div>
+                <p className="text-[11px] text-gray-400 leading-relaxed font-sans pt-1">
+                  167, Rattakhera, PO Kuttabadh, Sirsa, Haryana, 125055, India
+                </p>
               </div>
 
               {/* Start a Conversation Button matching Sylgrin */}
@@ -343,7 +341,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
               {/* Social Media Row matching Sylgrin icons */}
               <div className="pt-2 flex items-center gap-3">
                 <a
-                  href="https://wa.me/919288470344"
+                  href="https://wa.me/919467101648"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500 hover:text-black flex items-center justify-center transition-all shadow-xs"

@@ -33,7 +33,12 @@ exports.handler = async function (event) {
   const keyId = (process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
   const keySecret = (process.env.RAZORPAY_KEY_SECRET || "").trim();
 
-  if (!keyId || !keySecret || keyId.includes("your_")) {
+  if (
+    !keyId ||
+    !keySecret ||
+    keyId.includes("your_") ||
+    keySecret.includes("your_")
+  ) {
     return jsonResponse(401, {
       success: false,
       message: "Razorpay API credentials are not configured on the server.",
@@ -63,6 +68,7 @@ exports.handler = async function (event) {
         currency,
         receipt,
         notes: {
+          email: String(body.email || ""),
           mobile: String(body.mobile || ""),
           name: String(body.name || ""),
           purpose: "MYST Money Lender Assessment Fee",

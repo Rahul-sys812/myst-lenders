@@ -96,7 +96,7 @@ export default function TermsPage() {
               </p>
               <ul className="list-disc pl-5 space-y-2 text-sm text-gray-600">
                 <li>You are an Indian citizen of at least 18 years of age possessing a valid PAN and mobile number.</li>
-                <li>All information provided during mobile OTP authentication and profile completion is true, accurate, current, and complete.</li>
+                <li>All information provided during email OTP authentication and profile completion is true, accurate, current, and complete.</li>
                 <li>You will not upload forged salary slips, fraudulent GST returns, or false identification documents.</li>
                 <li>Submission of deceptive financial records will result in immediate blacklisting and may be reported to competent statutory authorities.</li>
               </ul>
@@ -110,7 +110,7 @@ export default function TermsPage() {
                 <span>5. Governing Law & Jurisdiction</span>
               </h2>
               <p className="text-sm text-gray-600 leading-relaxed">
-                These Terms shall be governed by and construed in accordance with the laws of the Republic of India. Any legal dispute, controversy, or claim arising out of or relating to these Terms or platform access shall be subject to the exclusive jurisdiction of the competent courts situated in Mumbai, Maharashtra.
+                These Terms shall be governed by and construed in accordance with the laws of the Republic of India. Any legal dispute, controversy, or claim arising out of or relating to these Terms or platform access shall be subject to the exclusive jurisdiction of the competent courts situated in Sirsa, Haryana.
               </p>
             </div>
 

@@ -80,7 +80,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
     setIsLoading(true);
     setSubmitError("");
 
-    const web3FormsKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || "";
+    const web3FormsKey = (process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || "").trim();
 
     try {
       if (web3FormsKey) {
@@ -133,7 +133,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
       }
     } catch (err: any) {
       console.error("Web3Forms submission error:", err);
-      setIsSubmitted(true);
+      setSubmitError("Unable to send inquiry right now. Please check your connection and try again.");
     } finally {
       setIsLoading(false);
     }
@@ -384,20 +384,20 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
 
               <div className="space-y-4 text-xs sm:text-sm">
                 <a
-                  href="tel:18004196978"
+                  href="tel:+919467101648"
                   className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white/10 text-slate-200 flex items-center justify-center flex-shrink-0">
                     <Phone size={18} />
                   </div>
                   <div>
-                    <span className="text-gray-400 block text-[11px]">Toll Free Number</span>
-                    <span className="font-bold text-white text-sm">1800-419-MYST (6978)</span>
+                    <span className="text-gray-400 block text-[11px]">Phone Number</span>
+                    <span className="font-bold text-white text-sm">+91 9467101648</span>
                   </div>
                 </a>
 
                 <a
-                  href="https://wa.me/919288470344?text=Hi%20MYST,%20I%20need%20assistance%20with%20loan%20discovery"
+                  href="https://wa.me/919467101648?text=Hi%20MYST,%20I%20need%20assistance%20with%20loan%20discovery"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
@@ -407,12 +407,12 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                   </div>
                   <div>
                     <span className="text-gray-400 block text-[11px]">Official WhatsApp Desk</span>
-                    <span className="font-bold text-white text-sm">+91 92884 70344 (Chat 24/7)</span>
+                    <span className="font-bold text-white text-sm">+91 9467101648 (Chat 24/7)</span>
                   </div>
                 </a>
 
                 <a
-                  href="mailto:support@mystlender.com"
+                  href="mailto:contact@mystmoney.in"
                   className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
                 >
                   <div className="w-10 h-10 rounded-xl bg-white/10 text-slate-200 flex items-center justify-center flex-shrink-0">
@@ -420,7 +420,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                   </div>
                   <div>
                     <span className="text-gray-400 block text-[11px]">Official Email</span>
-                    <span className="font-bold text-white text-sm">support@mystlender.com</span>
+                    <span className="font-bold text-white text-sm">contact@mystmoney.in</span>
                   </div>
                 </a>
               </div>
@@ -431,27 +431,17 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
               </div>
             </div>
 
-            {/* Registered Offices */}
+            {/* Registered Address */}
             <div className="p-6 rounded-3xl bg-white border border-gray-200/80 shadow-md space-y-4">
               <h4 className="text-base font-extrabold text-slate-950 flex items-center gap-2">
                 <MapPin size={18} className="text-[#1a7a3c]" />
-                Registered Corporate Hubs
+                Registered Address
               </h4>
 
               <div className="space-y-3 text-xs text-slate-800 font-medium">
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                  <strong className="block text-slate-950 font-extrabold mb-0.5">Corporate Headquarters (Mumbai):</strong>
-                  Level 14, Platina Tower, Bandra Kurla Complex (BKC), Bandra East, Mumbai, Maharashtra 400051
-                </div>
-
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                  <strong className="block text-slate-950 font-extrabold mb-0.5">Technology & AI Center (Bengaluru):</strong>
-                  4th Floor, Salarpuria Tech Point, 100 Feet Road, Indiranagar, Bengaluru, Karnataka 560038
-                </div>
-
-                <div className="p-3 rounded-xl bg-gray-50 border border-gray-100">
-                  <strong className="block text-slate-950 font-extrabold mb-0.5">North India Regional Hub (Gurugram):</strong>
-                  Building 10B, 7th Floor, DLF Cyber City, Phase 2, Gurugram, Haryana 122002
+                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 leading-relaxed">
+                  <strong className="block text-slate-950 font-extrabold mb-1">MYST Money Office:</strong>
+                  167, Rattakhera, PO Kuttabadh, Sirsa, Haryana, 125055, India
                 </div>
               </div>
             </div>
@@ -469,12 +459,14 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <span className="text-sm font-bold block">MYST Corporate Headquarters Location</span>
-                  <span className="text-[11px] text-gray-400">Bandra Kurla Complex (BKC), Mumbai, Maharashtra</span>
+                  <span className="text-sm font-bold block">MYST Money Office Location</span>
+                  <span className="text-[11px] text-gray-400">
+                    167, Rattakhera, PO Kuttabadh, Sirsa, Haryana, 125055, India
+                  </span>
                 </div>
               </div>
               <a
-                href="https://maps.google.com/?q=Bandra+Kurla+Complex+Mumbai"
+                href="https://maps.google.com/?q=167+Rattakhera+PO+Kuttabadh+Sirsa+Haryana+125055+India"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors"
@@ -485,8 +477,8 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
 
             <div className="relative w-full h-[400px] sm:h-[480px]">
               <iframe
-                title="MYST Corporate Office Location Map"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3770.8351515228516!2d72.86314847596044!3d19.07096895213606!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be7c8e1465228c7%3A0xc3cf0214a1f6a152!2sBandra%20Kurla%20Complex%2C%20Bandra%20East%2C%20Mumbai%2C%20Maharashtra!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+                title="MYST Money Office Location Map"
+                src="https://maps.google.com/maps?q=167%20Rattakhera%2C%20PO%20Kuttabadh%2C%20Sirsa%2C%20Haryana%20125055%2C%20India&t=&z=13&ie=UTF8&iwloc=&output=embed"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}

@@ -1,6 +1,8 @@
 const {
+  normalizeEmail,
   normalizeIndianMobile,
   verifyOtpToken,
+  verifyStoredOtp,
   jsonResponse,
 } = require("./_shared/otp-utils");
 
@@ -20,39 +22,54 @@ exports.handler = async function (event) {
       return jsonResponse(400, { success: false, message: "Invalid JSON request body." });
     }
 
-    const cleanMobile = normalizeIndianMobile(body.mobile);
+    const rawEmail =
+      typeof body.email === "string"
+        ? body.email
+        : typeof body.identifier === "string"
+          ? body.identifier
+          : "";
+    const cleanEmail = rawEmail ? normalizeEmail(rawEmail) : null;
+    const legacyMobile =
+      !cleanEmail && typeof body.mobile === "string"
+        ? normalizeEmail(body.mobile) || normalizeIndianMobile(body.mobile)
+        : null;
+    const identifier = cleanEmail || legacyMobile;
+
     const enteredOtp = String(body.otp || "").replace(/\D/g, "");
     const token = typeof body.token === "string" ? body.token.trim() : "";
 
-    if (!cleanMobile) {
-      return jsonResponse(400, { success: false, message: "Valid 10-digit mobile number is required." });
-    }
-
-    if (!/^\d{6}$/.test(enteredOtp)) {
-      return jsonResponse(400, { success: false, message: "Please enter a valid 6-digit OTP." });
-    }
-
-    if (!token) {
+    if (!identifier) {
       return jsonResponse(400, {
         success: false,
-        message: "OTP session expired or missing. Please request a new OTP.",
+        message: "Valid email address is required.",
       });
     }
 
-    if (!verifyOtpToken(cleanMobile, enteredOtp, token)) {
+    if (!/^\d{6}$/.test(enteredOtp)) {
+      return jsonResponse(400, {
+        success: false,
+        message: "Please enter a valid 6-digit OTP.",
+      });
+    }
+
+    const tokenMatched = token ? verifyOtpToken(identifier, enteredOtp, token) : false;
+    const memoryMatched = verifyStoredOtp(identifier, enteredOtp);
+
+    if (!tokenMatched && !memoryMatched) {
       return jsonResponse(400, {
         success: false,
         message: "Invalid or expired OTP. Please verify and try again.",
       });
     }
 
+    const resolvedEmail = cleanEmail || (identifier.includes("@") ? identifier : undefined);
     return jsonResponse(200, {
       success: true,
-      message: "Mobile number verified successfully",
-      mobile: cleanMobile,
+      message: "Email verified successfully",
+      ...(resolvedEmail ? { email: resolvedEmail } : { mobile: identifier }),
     });
-  } catch (error) {
-    console.error("Netlify OTP Verify Error:", error);
+  } catch {
+    console.error("Netlify Email OTP Verify Error");
     return jsonResponse(500, {
       success: false,
       message: "Internal server error verifying OTP.",

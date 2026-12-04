@@ -1,5 +1,10 @@
 import { corsJson, corsOptionsResponse } from "@/lib/cors";
-import { normalizeIndianMobile, verifyStoredOtp, verifyOtpToken } from "@/lib/otpStore";
+import {
+  normalizeEmail,
+  normalizeIndianMobile,
+  verifyStoredOtp,
+  verifyOtpToken,
+} from "@/lib/otpStore";
 
 export function OPTIONS() {
   return corsOptionsResponse();
@@ -8,13 +13,25 @@ export function OPTIONS() {
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}));
-    const cleanDigits = normalizeIndianMobile(body?.mobile || "");
+    const rawEmail =
+      typeof body?.email === "string"
+        ? body.email
+        : typeof body?.identifier === "string"
+          ? body.identifier
+          : "";
+    const cleanEmail = rawEmail ? normalizeEmail(rawEmail) : null;
+    const legacyMobile =
+      !cleanEmail && typeof body?.mobile === "string"
+        ? normalizeEmail(body.mobile) || normalizeIndianMobile(body.mobile)
+        : null;
+    const identifier = cleanEmail || legacyMobile;
+
     const cleanOtp = (body?.otp || "").toString().trim();
     const token = typeof body?.token === "string" ? body.token : "";
 
-    if (!cleanDigits) {
+    if (!identifier) {
       return corsJson(
-        { success: false, message: "Invalid mobile number" },
+        { success: false, message: "Please enter a valid email address" },
         { status: 400 }
       );
     }
@@ -26,11 +43,15 @@ export async function POST(req: Request) {
       );
     }
 
-    if ((token && verifyOtpToken(cleanDigits, cleanOtp, token)) || verifyStoredOtp(cleanDigits, cleanOtp)) {
+    if (
+      (token && verifyOtpToken(identifier, cleanOtp, token)) ||
+      verifyStoredOtp(identifier, cleanOtp)
+    ) {
+      const resolvedEmail = cleanEmail || (identifier.includes("@") ? identifier : undefined);
       return corsJson({
         success: true,
-        message: "Mobile verified successfully",
-        mobile: cleanDigits,
+        message: "Email verified successfully",
+        ...(resolvedEmail ? { email: resolvedEmail } : { mobile: identifier }),
         verifiedAt: new Date().toISOString(),
       });
     }
@@ -39,9 +60,10 @@ export async function POST(req: Request) {
       { success: false, message: "Invalid or expired OTP. Please check and try again." },
       { status: 400 }
     );
-  } catch (error: any) {
+  } catch {
+    console.error("Email OTP verify server error");
     return corsJson(
-      { success: false, message: error?.message || "Failed to verify OTP" },
+      { success: false, message: "Failed to verify OTP. Please try again." },
       { status: 500 }
     );
   }

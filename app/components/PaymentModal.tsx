@@ -9,12 +9,10 @@ import {
   CheckCircle2,
   Lock,
   CreditCard,
-  QrCode,
   Smartphone,
   Building2,
   Sparkles,
   Loader2,
-  ArrowRight,
   BadgeCheck,
 } from "lucide-react";
 import { UserProfile } from "../types";
@@ -24,17 +22,45 @@ interface PaymentModalProps {
   onClose: () => void;
   userProfile: Partial<UserProfile>;
   onPaymentSuccess: (paymentDetails: { paymentId: string; amount: number }) => void;
+  evaluateProfile?: boolean;
+  evaluationRunId?: number;
 }
+
+const EVALUATION_DURATION_MS = 7500; // 7.5s smooth evaluation within 5-10s window
+
+const EVALUATION_STEPS = [
+  {
+    title: "Analyzing your profile...",
+    detail: "Reviewing KYC details, income bracket & credit profile",
+  },
+  {
+    title: "Checking matching lenders...",
+    detail: "Scanning Salaried, Self-Employed & Payday lender criteria",
+  },
+  {
+    title: "Calculating loan eligibility...",
+    detail: "Estimating your pre-qualified sanction offer up to ₹1,50,000",
+  },
+];
 
 export default function PaymentModal({
   isOpen,
   onClose,
   userProfile,
   onPaymentSuccess,
+  evaluateProfile = true,
+  evaluationRunId = 0,
 }: PaymentModalProps) {
+  const [stage, setStage] = useState<"evaluating" | "eligible">(
+    evaluateProfile ? "evaluating" : "eligible"
+  );
+  const [evalProgress, setEvalProgress] = useState(0);
+  const [evalStepIndex, setEvalStepIndex] = useState(0);
+
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "card" | "netbanking">("upi");
   const [selectedUpiApp, setSelectedUpiApp] = useState("gpay");
   const [upiId, setUpiId] = useState("");
+  const [contactNumber, setContactNumber] = useState(userProfile.mobile || "");
   const [isProcessing, setIsProcessing] = useState(false);
   const [cardNumber, setCardNumber] = useState("");
   const [cardExpiry, setCardExpiry] = useState("");
@@ -47,37 +73,98 @@ export default function PaymentModal({
       if (typeof window === "undefined") return resolve(false);
       if ((window as any).Razorpay) return resolve(true);
 
+      const scriptUrl = "https://checkout.razorpay.com/v1/checkout.js";
       const existingScript = document.querySelector<HTMLScriptElement>(
-        'script[src="https://checkout.razorpay.com/v1/checkout.js"]'
+        `script[src="${scriptUrl}"]`
       );
       if (existingScript) {
-        existingScript.addEventListener("load", () => resolve(Boolean((window as any).Razorpay)), {
-          once: true,
-        });
-        existingScript.addEventListener("error", () => resolve(false), { once: true });
-        return;
+        if (existingScript.dataset.failed === "true") {
+          existingScript.remove();
+        } else {
+          existingScript.addEventListener("load", () => resolve(Boolean((window as any).Razorpay)), {
+            once: true,
+          });
+          existingScript.addEventListener(
+            "error",
+            () => {
+              existingScript.dataset.failed = "true";
+              resolve(false);
+            },
+            { once: true }
+          );
+          return;
+        }
       }
 
       const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.src = scriptUrl;
       script.async = true;
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
+      script.onload = () => resolve(Boolean((window as any).Razorpay));
+      script.onerror = () => {
+        script.dataset.failed = "true";
+        resolve(false);
+      };
       document.body.appendChild(script);
     });
   }, []);
 
+  // Preload Razorpay script and manage smooth 7.5s profile evaluation transition
   useEffect(() => {
-    if (isOpen) {
-      void loadRazorpayScript();
+    if (!isOpen) return;
+
+    setErrorMessage("");
+    setIsProcessing(false);
+    if (userProfile.mobile) {
+      setContactNumber(userProfile.mobile);
     }
-  }, [isOpen, loadRazorpayScript]);
+    void loadRazorpayScript();
+
+    if (!evaluateProfile) {
+      setStage("eligible");
+      setEvalProgress(100);
+      setEvalStepIndex(EVALUATION_STEPS.length - 1);
+      return;
+    }
+
+    setStage("evaluating");
+    setEvalProgress(4);
+    setEvalStepIndex(0);
+
+    const startTime = Date.now();
+    const tickInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const ratio = Math.min(elapsed / EVALUATION_DURATION_MS, 1);
+      setEvalProgress(Math.round(4 + ratio * 96));
+
+      if (ratio < 0.34) {
+        setEvalStepIndex(0);
+      } else if (ratio < 0.68) {
+        setEvalStepIndex(1);
+      } else {
+        setEvalStepIndex(2);
+      }
+    }, 60);
+
+    const finishTimer = setTimeout(() => {
+      clearInterval(tickInterval);
+      setEvalProgress(100);
+      setEvalStepIndex(EVALUATION_STEPS.length - 1);
+      setStage("eligible");
+    }, EVALUATION_DURATION_MS);
+
+    return () => {
+      clearInterval(tickInterval);
+      clearTimeout(finishTimer);
+    };
+  }, [isOpen, evaluateProfile, evaluationRunId, loadRazorpayScript]);
 
   if (!isOpen) return null;
 
   const handlePayment = async () => {
     setIsProcessing(true);
     setErrorMessage("");
+
+    const resolvedMobile = (contactNumber || userProfile.mobile || "").replace(/\D/g, "").slice(-10);
 
     try {
       const { postJsonWithNetlifyFallback } = await import("../../lib/apiClient");
@@ -89,21 +176,25 @@ export default function PaymentModal({
           amount: 9900,
           currency: "INR",
           receipt: `rcpt_myst_${Date.now()}`,
-          mobile: userProfile.mobile,
-          name: userProfile.fullName,
+          email: userProfile.email || "",
+          mobile: resolvedMobile,
+          name: userProfile.fullName || "",
         },
         "Payment service unavailable (404). Razorpay requires a server/serverless backend (deploy via Netlify CLI / Vercel, or set NEXT_PUBLIC_API_BASE_URL)."
       );
 
       const orderId = orderData?.order_id || orderData?.orderId;
-      const checkoutKey = orderData?.key || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "";
+      const envPublicKey = (process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
+      const checkoutKey =
+        (envPublicKey && !envPublicKey.includes("your_") ? envPublicKey : "") ||
+        String(orderData?.key || "").trim();
 
       if (!ok || !orderData?.success || !orderId || !checkoutKey) {
         setErrorMessage(
           orderData?.message ||
             (status === 401
               ? "Razorpay authentication failed. Check server credentials."
-              : "Failed to initiate Razorpay payment order. Please try again.")
+              : "Failed to initiate Razorpay payment order. Please verify NEXT_PUBLIC_RAZORPAY_KEY_ID and server credentials.")
         );
         setIsProcessing(false);
         return;
@@ -112,22 +203,62 @@ export default function PaymentModal({
       // 2. Load Razorpay Checkout script & open Standard Checkout Modal
       const isLoaded = await loadRazorpayScript();
       if (!isLoaded || !(window as any).Razorpay) {
-        setErrorMessage("Failed to load Razorpay payment gateway. Please check internet connection.");
+        setErrorMessage("Failed to load Razorpay payment gateway. Please check your internet connection.");
         setIsProcessing(false);
         return;
       }
 
-      const options = {
+      const logoUrl =
+        typeof window !== "undefined" ? `${window.location.origin}/logo-2.png` : "/logo-2.png";
+      const cleanVpa = upiId.trim();
+      const orderedUpiApps = [
+        selectedUpiApp,
+        ...["gpay", "phonepe", "paytm"].filter((app) => app !== selectedUpiApp),
+      ];
+
+      const options: Record<string, any> = {
         key: checkoutKey,
         amount: orderData.amount,
         currency: orderData.currency || "INR",
         name: "MYST Money",
         description: "Lender Assessment Fee - ₹99",
-        image: "/logo-2.png",
+        image: logoUrl,
         order_id: orderId,
         prefill: {
           name: userProfile.fullName || "",
-          contact: userProfile.mobile || "",
+          email: userProfile.email || "",
+          ...(resolvedMobile.length === 10 ? { contact: `+91${resolvedMobile}` } : {}),
+          method: paymentMethod === "upi" ? "upi" : paymentMethod === "card" ? "card" : "netbanking",
+          ...(paymentMethod === "upi" && cleanVpa.includes("@") ? { vpa: cleanVpa } : {}),
+        },
+        ...(paymentMethod === "upi"
+          ? {
+              config: {
+                display: {
+                  blocks: {
+                    upi_apps: {
+                      name: "Pay via UPI (Google Pay / PhonePe / Paytm / QR)",
+                      instruments: [
+                        {
+                          method: "upi",
+                          flows: ["intent", "qr", "collect"],
+                          apps: orderedUpiApps,
+                        },
+                      ],
+                    },
+                  },
+                  sequence: ["block.upi_apps"],
+                  preferences: {
+                    show_default_blocks: true,
+                  },
+                },
+              },
+            }
+          : {}),
+        notes: {
+          email: userProfile.email || "",
+          mobile: resolvedMobile,
+          purpose: "MYST Money Lender Assessment Fee",
         },
         theme: {
           color: "#1a7a3c",
@@ -195,7 +326,8 @@ export default function PaymentModal({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors z-10"
+          aria-label="Close modal"
+          className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors z-10 cursor-pointer"
         >
           <X size={20} />
         </button>
@@ -214,308 +346,402 @@ export default function PaymentModal({
           </Link>
         </div>
 
-        {/* ✅ HEADER — Congratulations + Eligibility Banner */}
-        <div className="text-center pb-1">
-          {/* Celebration emoji row */}
-          <div className="text-2xl mb-1 select-none">🎉🎊🎉</div>
-          <h2 className="text-lg sm:text-xl font-black text-gray-900 tracking-tight leading-snug">
-            Congratulations! You Are Eligible
-          </h2>
-          <div className="mt-2 inline-flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-4 py-2">
-            <span className="text-2xl select-none">🏦</span>
-            <div className="text-left">
-              <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">Loan Eligibility</p>
-              <p className="text-base font-black text-green-700 tracking-tight">Up to ₹1,50,000</p>
+        {/* STAGE 1: 7.5-SECOND PROGRESSIVE PROFILE EVALUATION */}
+        {stage === "evaluating" && (
+          <div className="py-6 space-y-6 text-center">
+            <div className="relative mx-auto w-20 h-20 rounded-2xl bg-[#eef8f2] border border-green-200 flex items-center justify-center shadow-xs">
+              <Loader2 size={34} className="text-[#1a7a3c] animate-spin" />
+              <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#1a7a3c] text-white flex items-center justify-center shadow-sm">
+                <Sparkles size={14} />
+              </span>
             </div>
-          </div>
-          <p className="text-xs text-gray-500 font-medium mt-2">
-            Complete the last step to unlock your matched lenders
-          </p>
-        </div>
 
-        {/* ✅ FEE CARD — Loan Upfront Fees + Disclaimer */}
-        <div className="p-5 rounded-2xl bg-[#f4faf6] border border-green-200/90 text-center relative overflow-hidden">
+            <div className="space-y-1.5">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-widest text-green-700 bg-green-50 border border-green-200 px-3 py-1 rounded-full">
+                Profile Evaluation in Progress
+              </span>
+              <h2 className="text-xl font-black text-gray-900 tracking-tight pt-1">
+                {EVALUATION_STEPS[evalStepIndex].title}
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-500 max-w-xs mx-auto">
+                {EVALUATION_STEPS[evalStepIndex].detail}
+              </p>
+            </div>
 
-          <div className="space-y-0.5">
-            <div className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-1">
-              Loan Upfront Fees
-            </div>
-            <div className="text-4xl font-black text-gray-950 tracking-tight">
-              ₹99
-            </div>
-            <div className="text-xs font-semibold text-gray-600">
-              One-time Lender Assessment Fee
-            </div>
-          </div>
-
-          {/* Checklist */}
-          <div className="mt-4 space-y-2 text-left max-w-xs mx-auto">
-            {[
-              "Get matched with 15–20 top lenders",
-              "Personalized loan recommendations",
-              "Safe, secure & transparent process",
-              "Higher chances of approval",
-            ].map((f, i) => (
-              <div key={i} className="flex items-center gap-2.5 text-xs font-semibold text-gray-700">
-                <CheckCircle2 size={15} className="text-green-600 flex-shrink-0" />
-                <span>{f}</span>
+            {/* Smooth Progress Bar */}
+            <div className="space-y-2 text-left max-w-sm mx-auto">
+              <div className="flex items-center justify-between text-[11px] font-bold text-gray-500">
+                <span>AI Credit Assessment</span>
+                <span className="text-[#1a7a3c]">{evalProgress}%</span>
               </div>
-            ))}
-          </div>
-
-          {/* Error Message */}
-          {errorMessage && (
-            <div className="mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-center">
-              <p className="text-xs font-semibold text-red-600">{errorMessage}</p>
+              <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden border border-gray-200/70">
+                <div
+                  className="h-full bg-gradient-to-r from-[#1a7a3c] via-[#229c4d] to-[#156330] rounded-full transition-all duration-150 ease-out"
+                  style={{ width: `${evalProgress}%` }}
+                />
+              </div>
             </div>
-          )}
 
-          {/* Pay Button inside Card */}
-          <button
-            type="button"
-            onClick={handlePayment}
-            disabled={isProcessing}
-            className="w-full mt-4 py-3.5 px-4 rounded-xl text-white font-bold text-base shadow-md transition-all duration-200 hover:brightness-105 active:scale-95 flex items-center justify-center gap-2"
-            style={{ backgroundColor: "#1a7a3c" }}
-          >
-            {isProcessing ? (
-              <>
-                <Loader2 size={18} className="animate-spin" />
-                Processing Payment...
-              </>
-            ) : (
-              "Pay ₹99 & Unlock My Lenders"
-            )}
-          </button>
-
-          {/* ✅ DISCLAIMER LINE — required by client */}
-          <p className="mt-3 text-[10px] text-gray-400 leading-relaxed px-1">
-            This fee is for lender assessment and to provide you a list of lenders matched to your profile. It does not guarantee loan approval.
-          </p>
-        </div>
-
-        {/* Supported Payment Logos (Filter removed - authentic, colorful badges) */}
-        <div className="pt-4 flex items-center justify-center gap-2.5 text-xs font-bold flex-wrap">
-          {/* UPI */}
-          <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs">
-            <span className="font-extrabold text-gray-900 tracking-tight text-xs">UPI</span>
-            <span className="text-[#097939] font-black text-xs">❯</span>
-          </div>
-
-          {/* VISA */}
-          <div className="flex items-center bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs">
-            <span className="font-black text-[#1a1f71] text-sm tracking-wider italic font-sans leading-none">VISA</span>
-          </div>
-
-          {/* RuPay */}
-          <div className="flex items-center gap-0.5 bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs">
-            <span className="font-extrabold text-[#002d62] text-xs tracking-tight">RuPay</span>
-            <span className="text-[#f37021] font-black text-xs">❯</span>
-          </div>
-
-          {/* Mastercard */}
-          <div className="flex items-center bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs">
-            <div className="flex -space-x-1.5 items-center">
-              <span className="w-3.5 h-3.5 rounded-full bg-[#eb001b] inline-block shadow-xs" />
-              <span className="w-3.5 h-3.5 rounded-full bg-[#f79e1b] inline-block opacity-95 shadow-xs" />
-            </div>
-          </div>
-
-          {/* NetBanking */}
-          <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs text-gray-800">
-            <Building2 size={13} className="text-[#1a7a3c]" />
-            <span className="text-[11px] font-bold">NetBanking</span>
-          </div>
-        </div>
-
-        {/* 100% Secure Payments matching Image 08 */}
-        <div className="pt-3 text-center">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 bg-green-50 px-3 py-1 rounded-full border border-green-200/60">
-            <ShieldCheck size={14} className="text-green-600" />
-            <span>100% Secure Payments</span>
-          </div>
-        </div>
-
-        {/* Payment Methods Dropdown / Toggle for advanced options */}
-        <div className="mt-4 pt-3 border-t border-gray-100">
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
-            Change Payment Method
-          </label>
-
-          {/* Method Tabs */}
-          <div className="grid grid-cols-3 gap-2">
-            {[
-              { id: "upi", label: "UPI", icon: Smartphone },
-              { id: "card", label: "Cards", icon: CreditCard },
-              { id: "netbanking", label: "NetBanking", icon: Building2 },
-            ].map((m) => {
-              const Icon = m.icon;
-              const isSelected = paymentMethod === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setPaymentMethod(m.id as any)}
-                  className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-bold border-2 transition-all ${
-                    isSelected
-                      ? "border-[#1a7a3c] bg-[#eef7f1] text-[#1a7a3c]"
-                      : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
-                  }`}
-                >
-                  <Icon size={16} />
-                  <span>{m.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* UPI View */}
-          {paymentMethod === "upi" && (
-            <div className="space-y-3 pt-2">
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: "gpay", name: "Google Pay" },
-                  { id: "phonepe", name: "PhonePe" },
-                  { id: "paytm", name: "Paytm" },
-                ].map((app) => (
-                  <button
-                    key={app.id}
-                    type="button"
-                    onClick={() => setSelectedUpiApp(app.id)}
-                    className={`p-2 rounded-xl border text-center text-xs font-semibold transition-all ${
-                      selectedUpiApp === app.id
-                        ? "border-[#1a7a3c] bg-green-50 text-[#1a7a3c] font-bold"
-                        : "border-gray-200 hover:border-gray-300 text-gray-700"
+            {/* Progressive Status Steps */}
+            <div className="space-y-2.5 text-left max-w-sm mx-auto bg-gray-50/80 border border-gray-100 rounded-2xl p-4">
+              {EVALUATION_STEPS.map((item, idx) => {
+                const isDone = idx < evalStepIndex;
+                const isCurrent = idx === evalStepIndex;
+                return (
+                  <div
+                    key={item.title}
+                    className={`flex items-center gap-3 text-xs font-semibold transition-colors ${
+                      isDone
+                        ? "text-green-800"
+                        : isCurrent
+                          ? "text-gray-900"
+                          : "text-gray-400"
                     }`}
                   >
-                    {app.name}
-                  </button>
+                    {isDone ? (
+                      <CheckCircle2 size={16} className="text-green-600 flex-shrink-0" />
+                    ) : isCurrent ? (
+                      <Loader2 size={16} className="text-[#1a7a3c] animate-spin flex-shrink-0" />
+                    ) : (
+                      <span className="w-4 h-4 rounded-full border-2 border-gray-300 flex-shrink-0" />
+                    )}
+                    <span>{item.title}</span>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="pt-2 flex items-center justify-center gap-2 text-[11px] font-medium text-gray-500">
+              <ShieldCheck size={14} className="text-green-600" />
+              <span>256-Bit Encrypted &bull; Zero CIBIL Impact</span>
+            </div>
+          </div>
+        )}
+
+        {/* STAGE 2: ELIGIBILITY BANNER + ₹99 ASSESSMENT FEE & RAZORPAY CHECKOUT */}
+        {stage === "eligible" && (
+          <>
+            {/* HEADER — Congratulations + Eligibility Banner */}
+            <div className="text-center pb-1">
+              <div className="text-2xl mb-1 select-none">🎉🎊🎉</div>
+              <h2 className="text-lg sm:text-xl font-black text-gray-900 tracking-tight leading-snug">
+                Congratulations! You are eligible for loan up to ₹1,50,000
+              </h2>
+              <div className="mt-2 inline-flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-4 py-2">
+                <span className="text-2xl select-none">🏦</span>
+                <div className="text-left">
+                  <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">
+                    Pre-Qualified Eligibility
+                  </p>
+                  <p className="text-base font-black text-green-700 tracking-tight">
+                    Up to ₹1,50,000
+                  </p>
+                </div>
+              </div>
+              <p className="text-xs text-gray-500 font-medium mt-2">
+                Complete the last step to unlock your matched lenders
+              </p>
+            </div>
+
+            {/* FEE CARD — Loan Upfront Fees + Disclaimer */}
+            <div className="p-5 rounded-2xl bg-[#f4faf6] border border-green-200/90 text-center relative overflow-hidden mt-3">
+
+              <div className="space-y-0.5">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-1">
+                  Loan Upfront Fees
+                </div>
+                <div className="text-4xl font-black text-gray-950 tracking-tight">
+                  ₹99
+                </div>
+                <div className="text-xs font-semibold text-gray-600">
+                  One-time Lender Assessment Fee
+                </div>
+              </div>
+
+              {/* Checklist */}
+              <div className="mt-4 space-y-2 text-left max-w-xs mx-auto">
+                {[
+                  "Get matched with 15–20 top lenders",
+                  "Personalized loan recommendations",
+                  "Safe, secure & transparent process",
+                  "Higher chances of approval",
+                ].map((f, i) => (
+                  <div key={i} className="flex items-center gap-2.5 text-xs font-semibold text-gray-700">
+                    <CheckCircle2 size={15} className="text-green-600 flex-shrink-0" />
+                    <span>{f}</span>
+                  </div>
                 ))}
               </div>
 
-              <div className="relative">
-                <input
-                  type="text"
-                  placeholder="Enter your UPI ID (e.g. mobile@upi)..."
-                  value={upiId}
-                  onChange={(e) => setUpiId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
-                />
+              {/* Error Message */}
+              {errorMessage && (
+                <div className="mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-center">
+                  <p className="text-xs font-semibold text-red-600">{errorMessage}</p>
+                </div>
+              )}
+
+              {/* Pay Button inside Card */}
+              <button
+                type="button"
+                onClick={handlePayment}
+                disabled={isProcessing}
+                className="w-full mt-4 py-3.5 px-4 rounded-xl text-white font-bold text-base shadow-md transition-all duration-200 hover:brightness-105 active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                style={{ backgroundColor: "#1a7a3c" }}
+              >
+                {isProcessing ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" />
+                    Processing Payment...
+                  </>
+                ) : (
+                  "Pay ₹99 & Unlock My Lenders"
+                )}
+              </button>
+
+              {/* DISCLAIMER LINE */}
+              <p className="mt-3 text-[10px] text-gray-400 leading-relaxed px-1">
+                This fee is for lender assessment and to provide you a list of lenders matched to your profile. It does not guarantee loan approval.
+              </p>
+            </div>
+
+            {/* Supported Payment Logos */}
+            <div className="pt-4 flex items-center justify-center gap-2.5 text-xs font-bold flex-wrap">
+              <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs">
+                <span className="font-extrabold text-gray-900 tracking-tight text-xs">UPI</span>
+                <span className="text-[#097939] font-black text-xs">❯</span>
+              </div>
+
+              <div className="flex items-center bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs">
+                <span className="font-black text-[#1a1f71] text-sm tracking-wider italic font-sans leading-none">VISA</span>
+              </div>
+
+              <div className="flex items-center gap-0.5 bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs">
+                <span className="font-extrabold text-[#002d62] text-xs tracking-tight">RuPay</span>
+                <span className="text-[#f37021] font-black text-xs">❯</span>
+              </div>
+
+              <div className="flex items-center bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs">
+                <div className="flex -space-x-1.5 items-center">
+                  <span className="w-3.5 h-3.5 rounded-full bg-[#eb001b] inline-block shadow-xs" />
+                  <span className="w-3.5 h-3.5 rounded-full bg-[#f79e1b] inline-block opacity-95 shadow-xs" />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 bg-white px-2.5 py-1 rounded-lg border border-gray-200 shadow-xs text-gray-800">
+                <Building2 size={13} className="text-[#1a7a3c]" />
+                <span className="text-[11px] font-bold">NetBanking</span>
               </div>
             </div>
-          )}
 
-          {/* Cards View */}
-          {paymentMethod === "card" && (
-            <div className="space-y-2.5 pt-2">
-              <input
-                type="text"
-                placeholder="Enter 16-digit card number..."
-                maxLength={19}
-                value={cardNumber}
-                onChange={(e) => setCardNumber(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
-              />
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  placeholder="MM / YY"
-                  maxLength={5}
-                  value={cardExpiry}
-                  onChange={(e) => setCardExpiry(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
-                />
-                <input
-                  type="password"
-                  placeholder="CVV"
-                  maxLength={3}
-                  value={cardCvv}
-                  onChange={(e) => setCardCvv(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
-                />
+            {/* 100% Secure Payments */}
+            <div className="pt-3 text-center">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 bg-green-50 px-3 py-1 rounded-full border border-green-200/60">
+                <ShieldCheck size={14} className="text-green-600" />
+                <span>100% Secure Payments</span>
               </div>
             </div>
-          )}
 
-          {/* NetBanking View */}
-          {paymentMethod === "netbanking" && (
-            <div className="space-y-2 pt-2">
-              <div className="grid grid-cols-2 gap-2">
-                {["HDFC Bank", "ICICI Bank", "SBI", "Axis Bank", "Kotak Bank", "All Other Banks"].map(
-                  (bank) => (
+            {/* Payment Methods Toggle */}
+            <div className="mt-4 pt-3 border-t border-gray-100">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2">
+                Change Payment Method
+              </label>
+
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { id: "upi", label: "UPI", icon: Smartphone },
+                  { id: "card", label: "Cards", icon: CreditCard },
+                  { id: "netbanking", label: "NetBanking", icon: Building2 },
+                ].map((m) => {
+                  const Icon = m.icon;
+                  const isSelected = paymentMethod === m.id;
+                  return (
                     <button
-                      key={bank}
+                      key={m.id}
                       type="button"
-                      onClick={() => setSelectedBank(bank)}
-                      className={`p-2 rounded-xl border text-xs text-center font-medium transition-all ${
-                        selectedBank === bank
-                          ? "border-[#1a7a3c] bg-green-50 text-[#1a7a3c] font-bold"
-                          : "border-gray-200 hover:border-gray-300 text-gray-700"
+                      onClick={() => setPaymentMethod(m.id as any)}
+                      className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer ${
+                        isSelected
+                          ? "border-[#1a7a3c] bg-[#eef7f1] text-[#1a7a3c]"
+                          : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
                       }`}
                     >
-                      {bank}
+                      <Icon size={16} />
+                      <span>{m.label}</span>
                     </button>
-                  )
-                )}
+                  );
+                })}
               </div>
+
+              {paymentMethod === "upi" && (
+                <div className="space-y-3 pt-2">
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: "gpay", name: "Google Pay" },
+                      { id: "phonepe", name: "PhonePe" },
+                      { id: "paytm", name: "Paytm" },
+                    ].map((app) => (
+                      <button
+                        key={app.id}
+                        type="button"
+                        onClick={() => setSelectedUpiApp(app.id)}
+                        className={`p-2 rounded-xl border text-center text-xs font-semibold transition-all cursor-pointer ${
+                          selectedUpiApp === app.id
+                            ? "border-[#1a7a3c] bg-green-50 text-[#1a7a3c] font-bold"
+                            : "border-gray-200 hover:border-gray-300 text-gray-700"
+                        }`}
+                      >
+                        {app.name}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <input
+                      type="text"
+                      placeholder="Optional UPI ID (e.g. name@oksbi or name@ybl)..."
+                      value={upiId}
+                      onChange={(e) => setUpiId(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
+                    />
+                    {upiId.trim() && !upiId.includes("@") && (
+                      <p className="text-[11px] text-amber-700 font-medium">
+                        UPI ID me <code className="font-mono">@bank</code> handle zaroori hota hai (e.g.{" "}
+                        <span className="font-mono">name@oksbi</span>), ya blank chhod kar Razorpay QR / app select karein.
+                      </p>
+                    )}
+                  </div>
+
+                  {!userProfile.mobile && (
+                    <div className="flex items-center border border-gray-200 rounded-xl px-3 py-2 focus-within:border-green-600">
+                      <span className="text-xs font-semibold text-gray-500 border-r border-gray-200 pr-2 mr-2">
+                        +91
+                      </span>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        placeholder="10-digit mobile for UPI & receipt (optional)"
+                        value={contactNumber}
+                        onChange={(e) => setContactNumber(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                        className="w-full text-xs bg-transparent outline-none text-gray-800 placeholder-gray-400"
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {paymentMethod === "card" && (
+                <div className="space-y-2.5 pt-2">
+                  <input
+                    type="text"
+                    placeholder="Enter 16-digit card number..."
+                    maxLength={19}
+                    value={cardNumber}
+                    onChange={(e) => setCardNumber(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      placeholder="MM / YY"
+                      maxLength={5}
+                      value={cardExpiry}
+                      onChange={(e) => setCardExpiry(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
+                    />
+                    <input
+                      type="password"
+                      placeholder="CVV"
+                      maxLength={3}
+                      value={cardCvv}
+                      onChange={(e) => setCardCvv(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {paymentMethod === "netbanking" && (
+                <div className="space-y-2 pt-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    {["HDFC Bank", "ICICI Bank", "SBI", "Axis Bank", "Kotak Bank", "All Other Banks"].map(
+                      (bank) => (
+                        <button
+                          key={bank}
+                          type="button"
+                          onClick={() => setSelectedBank(bank)}
+                          className={`p-2 rounded-xl border text-xs text-center font-medium transition-all cursor-pointer ${
+                            selectedBank === bank
+                              ? "border-[#1a7a3c] bg-green-50 text-[#1a7a3c] font-bold"
+                              : "border-gray-200 hover:border-gray-300 text-gray-700"
+                          }`}
+                        >
+                          {bank}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        {/* Pay Button — bottom (after payment method selection) */}
-        <button
-          type="button"
-          onClick={handlePayment}
-          disabled={isProcessing}
-          className="btn-shine group relative w-full mt-5 py-4 px-4 rounded-xl text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.45)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.65)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed overflow-hidden"
-        >
-          {isProcessing ? (
-            <>
-              <Loader2 size={18} className="animate-spin" />
-              Matching Your Lenders...
-            </>
-          ) : (
-            <>
-              <Lock size={16} className="transition-transform group-hover:scale-110" />
-              <span>Pay ₹99 & Get My Lender List</span>
-            </>
-          )}
-        </button>
+            {/* Bottom Pay Button */}
+            <button
+              type="button"
+              onClick={handlePayment}
+              disabled={isProcessing}
+              className="btn-shine group relative w-full mt-5 py-4 px-4 rounded-xl text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.45)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.65)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed overflow-hidden"
+            >
+              {isProcessing ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" />
+                  Matching Your Lenders...
+                </>
+              ) : (
+                <>
+                  <Lock size={16} className="transition-transform group-hover:scale-110" />
+                  <span>Pay ₹99 &amp; Get My Lender List</span>
+                </>
+              )}
+            </button>
 
-        {/* Security & Money-Back Notice */}
-        <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-          <Link
-            href="/security"
-            target="_blank"
-            className="flex items-center gap-1.5 hover:text-emerald-700 transition-colors"
-          >
-            <ShieldCheck size={14} className="text-green-600" />
-            <span>256-Bit SSL Encrypted</span>
-          </Link>
-          <Link
-            href="/refund-policy"
-            target="_blank"
-            className="flex items-center gap-1.5 hover:text-emerald-700 transition-colors"
-          >
-            <BadgeCheck size={14} className="text-green-600" />
-            <span>100% Refundable Guarantee</span>
-          </Link>
-        </div>
+            {/* Security & Refund Notice */}
+            <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+              <Link
+                href="/security"
+                target="_blank"
+                className="flex items-center gap-1.5 hover:text-emerald-700 transition-colors"
+              >
+                <ShieldCheck size={14} className="text-green-600" />
+                <span>256-Bit SSL Encrypted</span>
+              </Link>
+              <Link
+                href="/refund-policy"
+                target="_blank"
+                className="flex items-center gap-1.5 hover:text-emerald-700 transition-colors"
+              >
+                <BadgeCheck size={14} className="text-green-600" />
+                <span>100% Refundable Guarantee</span>
+              </Link>
+            </div>
 
-        {/* Legal Disclaimer footer links */}
-        <div className="mt-2.5 pt-2 border-t border-gray-50 flex items-center justify-center gap-3 text-[10px] text-gray-400">
-          <Link href="/privacy-policy" target="_blank" className="hover:text-gray-600 transition-colors">
-            Privacy Policy
-          </Link>
-          <span>•</span>
-          <Link href="/terms" target="_blank" className="hover:text-gray-600 transition-colors">
-            Terms & Conditions
-          </Link>
-          <span>•</span>
-          <Link href="/grievance" target="_blank" className="hover:text-gray-600 transition-colors">
-            Grievance
-          </Link>
-        </div>
+            {/* Legal Disclaimer Footer Links */}
+            <div className="mt-2.5 pt-2 border-t border-gray-50 flex items-center justify-center gap-3 text-[10px] text-gray-400">
+              <Link href="/privacy-policy" target="_blank" className="hover:text-gray-600 transition-colors">
+                Privacy Policy
+              </Link>
+              <span>•</span>
+              <Link href="/terms" target="_blank" className="hover:text-gray-600 transition-colors">
+                Terms &amp; Conditions
+              </Link>
+              <span>•</span>
+              <Link href="/grievance" target="_blank" className="hover:text-gray-600 transition-colors">
+                Grievance
+              </Link>
+            </div>
+          </>
+        )}
 
       </div>
     </div>

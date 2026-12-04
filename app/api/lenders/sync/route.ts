@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: "Successfully seeded 60 lenders into Supabase database.",
+        message: `Successfully seeded ${LENDERS_DATABASE.length} categorized lenders into Supabase database.`,
       });
     }
 

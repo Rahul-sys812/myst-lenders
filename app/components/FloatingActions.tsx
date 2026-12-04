@@ -60,9 +60,9 @@ export default function FloatingActions() {
 
       {/* Call Floating Button */}
       <a
-        href="tel:18004196978"
+        href="tel:+919467101648"
         className="w-12 h-12 rounded-full bg-[#1a7a3c] text-white shadow-xl flex items-center justify-center transition-all duration-300 transform hover:scale-110 active:scale-95 hover:brightness-110"
-        title="Call Toll-Free Helpline: 1800-419-MYST"
+        title="Call Support Helpline: +91 9467101648"
         aria-label="Call Support"
       >
         <FaPhone size={18} />
@@ -72,7 +72,7 @@ export default function FloatingActions() {
       <div className="relative">
         <span className="absolute -inset-1 rounded-full bg-green-500/40 animate-ping pointer-events-none" />
         <a
-          href="https://wa.me/919288470344?text=Hi%20MYST,%20I%20want%20to%20know%20my%20loan%20options"
+          href="https://wa.me/919467101648?text=Hi%20MYST,%20I%20want%20to%20know%20my%20loan%20options"
           target="_blank"
           rel="noreferrer"
           className="relative w-13 h-13 rounded-full bg-[#25D366] text-white shadow-2xl flex items-center justify-center transition-all duration-300 transform hover:scale-110 active:scale-95 hover:brightness-105"

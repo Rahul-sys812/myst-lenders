@@ -3,25 +3,49 @@
 import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { X, ShieldCheck, Lock, CheckCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { X, ShieldCheck, Lock, CheckCircle, Loader2, Mail } from "lucide-react";
 
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
-  initialMobile?: string;
-  onSuccess: (mobile: string) => void;
+  initialEmail?: string;
+  onSuccess: (email: string) => void;
+}
+
+const EMAIL_REGEX =
+  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+function validateEmailAddress(raw: string): { valid: true; normalized: string } | { valid: false; message: string } {
+  const normalized = raw.trim().toLowerCase();
+  if (!normalized) {
+    return { valid: false, message: "Email address is mandatory." };
+  }
+  const [localPart, domainPart] = normalized.split("@");
+  const tld = domainPart?.split(".").pop() || "";
+  if (
+    normalized.length > 254 ||
+    !localPart ||
+    !domainPart ||
+    localPart.length > 64 ||
+    !EMAIL_REGEX.test(normalized) ||
+    tld.length < 2 ||
+    !/^[a-z]+$/.test(tld)
+  ) {
+    return { valid: false, message: "Please enter a valid email address (e.g. name@example.com)." };
+  }
+  return { valid: true, normalized };
 }
 
 export default function AuthModal({
   isOpen,
   onClose,
-  initialMobile = "",
+  initialEmail = "",
   onSuccess,
 }: AuthModalProps) {
-  const [step, setStep] = useState<"mobile" | "otp">("mobile");
-  const [mobile, setMobile] = useState(initialMobile);
+  const [step, setStep] = useState<"email" | "otp">("email");
+  const [email, setEmail] = useState(initialEmail);
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
-  const [timer, setTimer] = useState(28);
+  const [timer, setTimer] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [otpToken, setOtpToken] = useState("");
@@ -30,26 +54,28 @@ export default function AuthModal({
   // Reset modal state cleanly when opened
   useEffect(() => {
     if (isOpen) {
-      setStep("mobile");
+      setStep("email");
       setOtp(["", "", "", "", "", ""]);
       setOtpToken("");
       setErrorMsg("");
       setTimer(0);
-      if (initialMobile) {
-        setMobile(initialMobile.replace(/\D/g, "").slice(-10));
+      if (initialEmail) {
+        setEmail(initialEmail.trim().toLowerCase());
       }
     }
-  }, [isOpen, initialMobile]);
+  }, [isOpen, initialEmail]);
 
-  // Countdown timer for OTP
+  // Countdown timer for resend OTP
   useEffect(() => {
-    let interval: NodeJS.Timeout;
+    let interval: ReturnType<typeof setInterval> | undefined;
     if (step === "otp" && timer > 0) {
       interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
+        setTimer((prev) => (prev > 0 ? prev - 1 : 0));
       }, 1000);
     }
-    return () => clearInterval(interval);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
   }, [step, timer]);
 
   // Focus first OTP box on entering OTP step
@@ -65,16 +91,14 @@ export default function AuthModal({
     if (e) e.preventDefault();
     setErrorMsg("");
 
-    const cleanMobile = mobile.replace(/\D/g, "").slice(-10);
-    if (!cleanMobile) {
-      setErrorMsg("Mobile number is mandatory.");
-      return;
-    }
-    if (cleanMobile.length !== 10 || !/^[6-9]\d{9}$/.test(cleanMobile)) {
-      setErrorMsg("Please enter a valid 10-digit Indian mobile number (starting with 6, 7, 8, or 9)");
+    const check = validateEmailAddress(email);
+    if (!check.valid) {
+      setErrorMsg(check.message);
       return;
     }
 
+    const normalizedEmail = check.normalized;
+    setEmail(normalizedEmail);
     setIsLoading(true);
 
     try {
@@ -82,12 +106,12 @@ export default function AuthModal({
       const { ok, data } = await postJsonWithNetlifyFallback(
         "/api/otp/send",
         "/.netlify/functions/otp-send",
-        { mobile: cleanMobile },
-        "OTP service unavailable (404). Deploy with Next.js API routes or Netlify Functions and set server-side FAST2SMS_API_KEY."
+        { email: normalizedEmail },
+        "OTP service unavailable (404). Deploy with Next.js API routes or Netlify Functions and set server-side SMTP_USER and SMTP_PASS."
       );
 
       if (!ok || !data?.success) {
-        setErrorMsg(data?.message || "Failed to send OTP. Please check your mobile number.");
+        setErrorMsg(data?.message || "Failed to send OTP email. Please check your email address.");
         setIsLoading(false);
         return;
       }
@@ -107,7 +131,6 @@ export default function AuthModal({
   };
 
   const handleOtpChange = (index: number, value: string) => {
-    // Support paste of complete OTP (e.g. 6 digits)
     if (value.length > 1) {
       const pasted = value.replace(/\D/g, "").slice(0, 6);
       if (pasted) {
@@ -127,8 +150,8 @@ export default function AuthModal({
     const newOtp = [...otp];
     newOtp[index] = value.slice(-1);
     setOtp(newOtp);
+    if (errorMsg) setErrorMsg("");
 
-    // Auto-focus next input
     if (value && index < 5 && inputRefs.current[index + 1]) {
       inputRefs.current[index + 1]?.focus();
     }
@@ -146,11 +169,18 @@ export default function AuthModal({
     const enteredOtp = otp.join("");
 
     if (enteredOtp.length !== 6 || !/^\d{6}$/.test(enteredOtp)) {
-      setErrorMsg("Please enter the complete 6-digit OTP");
+      setErrorMsg("Please enter the complete 6-digit OTP.");
       return;
     }
 
-    const cleanMobile = mobile.replace(/\D/g, "").slice(-10);
+    const check = validateEmailAddress(email);
+    if (!check.valid) {
+      setErrorMsg(check.message);
+      setStep("email");
+      return;
+    }
+
+    const normalizedEmail = check.normalized;
     setIsLoading(true);
 
     try {
@@ -158,17 +188,17 @@ export default function AuthModal({
       const { ok, data } = await postJsonWithNetlifyFallback(
         "/api/otp/verify",
         "/.netlify/functions/otp-verify",
-        { mobile: cleanMobile, otp: enteredOtp, token: otpToken },
+        { email: normalizedEmail, otp: enteredOtp, token: otpToken },
         "OTP verification unavailable (404). Deploy with Next.js API routes or Netlify Functions enabled."
       );
 
       if (!ok || !data?.success) {
-        setErrorMsg(data?.message || "Invalid OTP. Please check and try again.");
+        setErrorMsg(data?.message || "Invalid or expired OTP. Please check and try again.");
         setIsLoading(false);
         return;
       }
 
-      onSuccess(cleanMobile);
+      onSuccess(data.email || normalizedEmail);
     } catch {
       setErrorMsg("Network error verifying OTP. Please try again.");
     } finally {
@@ -189,13 +219,14 @@ export default function AuthModal({
         {/* Close Button */}
         <button
           onClick={onClose}
+          aria-label="Close modal"
           className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors"
         >
           <X size={20} />
         </button>
 
-        {/* STEP 1: MOBILE LOGIN (Matching Image 2) */}
-        {step === "mobile" && (
+        {/* STEP 1: EMAIL LOGIN / REGISTER */}
+        {step === "email" && (
           <div className="space-y-6 text-center">
             
             {/* Header: MYST logo */}
@@ -217,41 +248,37 @@ export default function AuthModal({
                 Welcome to MYST
               </h3>
               <p className="text-sm text-gray-500">
-                Login or register to continue
+                Enter your email address to login or register
               </p>
             </div>
 
-            <form onSubmit={handleSendOtp} className="space-y-4 text-left">
+            <form onSubmit={handleSendOtp} noValidate className="space-y-4 text-left">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-2">
-                  Mobile Number <span className="text-red-500 font-bold ml-1">*</span>
+                <label htmlFor="auth-email-input" className="block text-xs font-semibold text-gray-700 mb-2">
+                  Email Address <span className="text-red-500 font-bold ml-1">*</span>
                 </label>
-                <div className={`flex items-center border-2 rounded-xl px-3.5 py-3 transition-all bg-gray-50/50 ${
-                  errorMsg ? "border-red-500 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-100" : "border-gray-200 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100"
-                }`}>
-                  <span className="text-gray-600 font-semibold text-sm border-r border-gray-300 pr-2.5 mr-2.5">
-                    +91
-                  </span>
+                <div
+                  className={`flex items-center border-2 rounded-xl px-3.5 py-3 transition-all bg-gray-50/50 ${
+                    errorMsg
+                      ? "border-red-500 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-100"
+                      : "border-gray-200 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100"
+                  }`}
+                >
+                  <Mail size={18} className="text-gray-400 mr-2.5 flex-shrink-0" />
                   <input
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel"
+                    id="auth-email-input"
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
                     required
-                    value={mobile}
+                    value={email}
                     onChange={(e) => {
-                      const rawDigits = e.target.value.replace(/\D/g, "");
-                      const normalized =
-                        (rawDigits.length === 12 && rawDigits.startsWith("91")) ||
-                        (rawDigits.length === 11 && rawDigits.startsWith("0")) ||
-                        rawDigits.length > 12
-                          ? rawDigits.slice(-10)
-                          : rawDigits.slice(0, 10);
-                      setMobile(normalized);
-                      setErrorMsg("");
+                      setEmail(e.target.value);
+                      if (errorMsg) setErrorMsg("");
                     }}
-                    placeholder="Enter your 10-digit mobile number..."
+                    placeholder="name@example.com"
                     autoFocus
-                    className="w-full bg-transparent outline-none text-gray-900 font-medium text-base tracking-wider placeholder-gray-400"
+                    className="w-full bg-transparent outline-none text-gray-900 font-medium text-sm sm:text-base placeholder-gray-400"
                   />
                 </div>
                 {errorMsg && (
@@ -317,7 +344,7 @@ export default function AuthModal({
           </div>
         )}
 
-        {/* STEP 2: OTP VERIFICATION (Matching Image 3) */}
+        {/* STEP 2: 6-DIGIT EMAIL OTP VERIFICATION */}
         {step === "otp" && (
           <div className="space-y-6 text-center">
             
@@ -335,13 +362,16 @@ export default function AuthModal({
               </Link>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <h3 className="text-xl font-bold text-gray-900 tracking-tight">
-                Enter OTP
+                Enter Verification Code
               </h3>
-              <p className="text-sm text-gray-500">
-                We have sent an OTP to <br />
-                <span className="font-semibold text-gray-800">+91 {mobile || "98765 43210"}</span>
+              <p className="text-sm text-gray-500 leading-relaxed">
+                We have sent a 6-digit OTP to <br />
+                <span className="font-semibold text-gray-800 break-all">{email}</span>
+              </p>
+              <p className="text-[11px] text-gray-400">
+                Expires in 5 minutes &bull; Check Spam/Promotions if not in Inbox
               </p>
             </div>
 
@@ -360,6 +390,7 @@ export default function AuthModal({
                     autoComplete={idx === 0 ? "one-time-code" : "off"}
                     maxLength={idx === 0 ? 6 : 1}
                     value={digit}
+                    aria-label={`OTP digit ${idx + 1}`}
                     onPaste={(e) => {
                       const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
                       if (pasted.length > 1) {
@@ -394,17 +425,21 @@ export default function AuthModal({
                 <p className="text-xs text-red-600 font-medium">{errorMsg}</p>
               )}
 
-              {/* Countdown Timer */}
+              {/* Countdown Timer / Resend */}
               <div className="text-xs text-gray-500 font-medium">
                 {timer > 0 ? (
                   <span>
-                    Resend OTP in <span className="font-semibold text-gray-700">00:{timer < 10 ? `0${timer}` : timer}</span>
+                    Resend OTP in{" "}
+                    <span className="font-semibold text-gray-700">
+                      00:{timer < 10 ? `0${timer}` : timer}
+                    </span>
                   </span>
                 ) : (
                   <button
                     type="button"
+                    disabled={isLoading}
                     onClick={handleResendOtp}
-                    className="text-green-700 font-bold hover:underline"
+                    className="text-green-700 font-bold hover:underline cursor-pointer disabled:opacity-50"
                   >
                     Resend OTP
                   </button>
@@ -427,16 +462,17 @@ export default function AuthModal({
                 )}
               </button>
 
-              {/* Change Mobile Number */}
+              {/* Change Email Address */}
               <button
                 type="button"
                 onClick={() => {
-                  setStep("mobile");
+                  setStep("email");
+                  setOtp(["", "", "", "", "", ""]);
                   setErrorMsg("");
                 }}
-                className="text-xs text-green-700 font-semibold hover:underline block mx-auto"
+                className="text-xs text-green-700 font-semibold hover:underline block mx-auto cursor-pointer"
               >
-                Change Mobile Number
+                Change Email Address
               </button>
             </form>
 

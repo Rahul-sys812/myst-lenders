@@ -1,3 +1,5 @@
+export type LenderCategory = "salaried" | "self_employed" | "payday";
+
 export interface Lender {
   id: string;
   name: string;
@@ -13,7 +15,7 @@ export interface Lender {
   tenureMonths: string;
   processingFee: string;
   approvalTime: string;
-  category: "all" | "salaried" | "self-employed" | "instant";
+  category: LenderCategory;
   minSalary: number;
   rbiRegistered: boolean;
   features: string[];
@@ -21,7 +23,8 @@ export interface Lender {
 }
 
 export interface UserProfile {
-  mobile: string;
+  email: string;
+  mobile?: string;
   isVerified: boolean;
   // Personal Details
   fullName: string;
@@ -29,7 +32,6 @@ export interface UserProfile {
   panNumber: string;
   aadhaarNumber: string;
   gender?: string;
-  email?: string;
   // Employment Details
   employmentType: "salaried" | "self-employed" | "freelancer";
   monthlyIncome: string;
@@ -47,6 +49,6 @@ export interface UserProfile {
   paymentDate?: string;
 }
 
-export type AuthStep = "idle" | "mobile" | "otp";
+export type AuthStep = "idle" | "email" | "otp";
 export type ProfileStep = "personal" | "employment" | "address";
 export type FlowState = "landing" | "auth" | "profile" | "payment" | "dashboard";
