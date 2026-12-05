@@ -1,154 +1,65 @@
-"use client";
+import type { Metadata } from "next";
+import BusinessLoanClient from "./BusinessLoanClient";
+import { JsonLd } from "../../components/JsonLd";
+import { LOAN_CATEGORY_FAQS } from "../../data/faqs";
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildGraph,
+  buildPageMetadata,
+  buildServiceSchema,
+  buildWebPageSchema,
+} from "@/lib/seo";
 
-import Link from "next/link";
-import Image from "next/image";
-import PageWrapper from "../../components/PageWrapper";
-import SubpageHeader from "../../components/SubpageHeader";
-import { CheckCircle2, Clock, FileText, ArrowRight, TrendingUp } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
-import { ScrollReveal } from "../../components/MotionPrimitives";
+const PAGE_TITLE = "Self-Employed & MSME Business Loans Up to ₹1.5 Cr";
+const PAGE_DESC =
+  "Discover unsecured collateral-free MSME and business loans up to ₹1.5 Crores evaluated on GST turnover and bank cash flows across RBI-registered lenders.";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
+  path: "/loan-categories/business",
+  keywords: [
+    "MSME business loan India",
+    "unsecured business loan up to 1.5 crore",
+    "self employed working capital loan",
+    "GST based business loan lenders",
+  ],
+  image: {
+    url: "/images/loan-business.jpg",
+    width: 1200,
+    height: 828,
+    alt: "Collateral-free MSME and self-employed business loans up to ₹1.5 Crores in India",
+  },
+});
 
 export default function BusinessLoanPage() {
-  const { isLoggedIn, goToDashboard } = useAuth();
+  const schema = buildGraph([
+    buildWebPageSchema({
+      type: "WebPage",
+      path: "/loan-categories/business",
+      name: PAGE_TITLE,
+      description: PAGE_DESC,
+    }),
+    buildServiceSchema({
+      path: "/loan-categories/business",
+      name: "Self-Employed & MSME Business Loan Discovery",
+      description:
+        "Match proprietorships, partnerships, and private limited enterprises with RBI-registered MSME business lenders.",
+      serviceType: "MSME & Business Loan Matching",
+    }),
+    buildFaqSchema(LOAN_CATEGORY_FAQS.business),
+    buildBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Loan Categories", path: "/loan-categories" },
+      { name: "Self-Employed & MSME", path: "/loan-categories/business" },
+    ]),
+  ]);
+
   return (
-    <PageWrapper>
-      <SubpageHeader
-        title="Self-Employed & MSME Loans"
-        subtitle="Collateral-free working capital, equipment money, and expansion loans up to ₹1.5 Crores."
-        tag="UNSECURED ENTERPRISE MONEY"
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Loan Categories", href: "/loan-categories" },
-          { label: "Self-Employed & MSME" },
-        ]}
-      />
-
-      <section className="py-20 lg:py-28 bg-white relative">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-mono font-bold uppercase">
-                <TrendingUp size={14} className="text-slate-700" />
-                ZERO COLLATERAL ENTERPRISE PROGRAM
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-950 tracking-tight leading-tight">
-                Fuel Your Business Growth with MSME Capital
-              </h2>
-
-              <p className="text-base text-gray-700 leading-relaxed">
-                Running a proprietorship, partnership, or private limited enterprise? You don't need to pledge your family home or factory land to secure credit. MYST matches your GST turnover and banking cash flows with RBI-registered NBFCs and commercial banks specialized in unsecured business lending.
-              </p>
-
-              <div className="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center font-mono">
-                <div>
-                  <span className="text-[10px] text-slate-500 uppercase tracking-wider block">INTEREST RATE</span>
-                  <span className="text-base sm:text-lg font-black text-slate-950">13.5% - 18.0%</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 uppercase tracking-wider block">SANCTION LIMIT</span>
-                  <span className="text-base sm:text-lg font-black text-slate-950">Up to ₹1.5 Cr</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 uppercase tracking-wider block">COLLATERAL</span>
-                  <span className="text-base sm:text-lg font-black text-slate-950">100% Unsecured</span>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                {isLoggedIn ? (
-                  <button
-                    onClick={goToDashboard}
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer overflow-hidden"
-                  >
-                    <span className="relative z-10">Check MSME Offers (Dashboard)</span>
-                    <ArrowRight size={16} className="relative z-10 transition-transform duration-200 group-hover:translate-x-1" />
-                  </button>
-                ) : (
-                  <Link
-                    href="/#home"
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 overflow-hidden"
-                  >
-                    <span className="relative z-10">Check MSME Approval Odds (₹99)</span>
-                    <ArrowRight size={16} className="relative z-10 transition-transform duration-200 group-hover:translate-x-1" />
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 relative">
-              <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-2xl relative bg-gray-900">
-                <Image
-                  src="/images/loan-business.jpg"
-                  alt="MSME Business Loan"
-                  width={600}
-                  height={450}
-                  className="object-cover w-full h-auto"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Criteria & Documents */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8 border-t border-gray-100">
-            <div className="p-8 rounded-3xl bg-slate-50 border border-slate-200 space-y-5">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-2xs">
-                  <Clock size={20} />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900">Eligibility Criteria</h3>
-              </div>
-              <ul className="space-y-3 text-sm text-gray-700">
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 size={16} className="text-slate-600 flex-shrink-0" />
-                  <span><strong>Business Vintage:</strong> Minimum 1.5 to 2 years in current operations</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 size={16} className="text-slate-600 flex-shrink-0" />
-                  <span><strong>Annual Turnover:</strong> ₹15 Lakhs or higher verified via GST returns</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 size={16} className="text-slate-600 flex-shrink-0" />
-                  <span><strong>Applicant Age:</strong> 23 to 65 years at loan maturity</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 size={16} className="text-slate-600 flex-shrink-0" />
-                  <span><strong>CIBIL Score:</strong> 670+ for individual promoter or commercial bureau</span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="p-8 rounded-3xl bg-slate-50 border border-slate-200 space-y-5">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-2xs">
-                  <FileText size={20} />
-                </div>
-                <h3 className="text-xl font-bold text-gray-900">Required Documents</h3>
-              </div>
-              <ul className="space-y-3 text-sm text-gray-700">
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 size={16} className="text-slate-600 flex-shrink-0" />
-                  <span><strong>KYC:</strong> PAN & Aadhaar of Proprietor/Directors + Business PAN</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 size={16} className="text-slate-600 flex-shrink-0" />
-                  <span><strong>Tax Records:</strong> Past 12 months GST returns (GSTR-3B / GSTR-1)</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 size={16} className="text-slate-600 flex-shrink-0" />
-                  <span><strong>Banking:</strong> 12 months current account bank statement in PDF</span>
-                </li>
-                <li className="flex items-center gap-2.5">
-                  <CheckCircle2 size={16} className="text-slate-600 flex-shrink-0" />
-                  <span><strong>Registration:</strong> Udyam MSME certificate or GST Certificate</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-        </ScrollReveal>
-      </section>
-    </PageWrapper>
+    <>
+      <JsonLd data={schema} />
+      <BusinessLoanClient />
+    </>
   );
 }

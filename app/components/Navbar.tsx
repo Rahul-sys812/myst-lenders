@@ -138,7 +138,7 @@ export default function Navbar({
             </div>
 
             {/* Center: Desktop Nav Items (Exact User Order: Home | About | Loans | Lenders | Discover | Why MYST | How It Works | Contact Us) */}
-            <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1">
+            <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-0.5 xl:gap-1">
               {/* 1. Home */}
               <Link
                 href="/"
@@ -342,13 +342,16 @@ export default function Navbar({
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
                     <img
                       src="/images/service-ai.jpg"
-                      alt="Resources"
+                      alt="MYST Money borrower guides and credit resources"
+                      width={80}
+                      height={80}
+                      loading="lazy"
                       className="w-full h-full object-cover object-center"
                     />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                  <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Resources
-                  </h4>
+                  </p>
                 </div>
                 <ul className="space-y-3">
                   <li>
@@ -423,13 +426,16 @@ export default function Navbar({
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
                     <img
                       src="/images/blog-smart.jpg"
-                      alt="Location Services & Tools"
+                      alt="MYST Money pan-India loan tools and EMI calculator"
+                      width={80}
+                      height={80}
+                      loading="lazy"
                       className="w-full h-full object-cover object-center"
                     />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                  <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Location Services &amp; Tools
-                  </h4>
+                  </p>
                 </div>
                 <ul className="space-y-3">
                   <li>
@@ -486,13 +492,16 @@ export default function Navbar({
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
                     <img
                       src="/images/about-mission-vision.jpg"
-                      alt="Company"
+                      alt="MYST Money company policies and institutional overview"
+                      width={80}
+                      height={80}
+                      loading="lazy"
                       className="w-full h-full object-cover object-center"
                     />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                  <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Company
-                  </h4>
+                  </p>
                 </div>
                 <ul className="space-y-3">
                   <li>
@@ -568,13 +577,16 @@ export default function Navbar({
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
                     <img
                       src="/images/loan-salaried.jpg"
-                      alt="Personal & Salaried"
+                      alt="Personal and salaried loans on MYST Money"
+                      width={80}
+                      height={80}
+                      loading="lazy"
                       className="w-full h-full object-cover object-center"
                     />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                  <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Personal &amp; Salaried
-                  </h4>
+                  </p>
                 </div>
                 <ul className="space-y-3.5">
                   <li>
@@ -642,13 +654,16 @@ export default function Navbar({
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
                     <img
                       src="/images/loan-business.jpg"
-                      alt="Business & Asset Backed"
+                      alt="Business and asset-backed loans on MYST Money"
+                      width={80}
+                      height={80}
+                      loading="lazy"
                       className="w-full h-full object-cover object-center"
                     />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                  <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Business &amp; Asset Backed
-                  </h4>
+                  </p>
                 </div>
                 <ul className="space-y-3.5">
                   <li>
@@ -716,13 +731,16 @@ export default function Navbar({
                   <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
                     <img
                       src="/images/service-shield.jpg"
-                      alt="Institutional Discovery"
+                      alt="RBI-regulated institutional lender discovery on MYST Money"
+                      width={80}
+                      height={80}
+                      loading="lazy"
                       className="w-full h-full object-cover object-center"
                     />
                   </div>
-                  <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wider">
+                  <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Institutional Discovery
-                  </h4>
+                  </p>
                 </div>
                 <ul className="space-y-3.5">
                   <li>
@@ -789,7 +807,7 @@ export default function Navbar({
       >
 
         {/* Main Links */}
-        <div className="space-y-1">
+        <nav aria-label="Mobile navigation" className="space-y-1">
           {/* 1. Home */}
           <Link
             href="/"
@@ -876,6 +894,13 @@ export default function Navbar({
                 className="block text-xs font-semibold text-gray-700 hover:text-emerald-700 py-1"
               >
                 Education Loans
+              </Link>
+              <Link
+                href="/loan-categories/lap"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block text-xs font-semibold text-gray-700 hover:text-emerald-700 py-1"
+              >
+                Loan Against Property (LAP)
               </Link>
               <Link
                 href="/loan-categories"
@@ -994,7 +1019,7 @@ export default function Navbar({
           >
             Contact Us
           </Link>
-        </div>
+        </nav>
 
         {/* CTA in Mobile */}
         <div className="pt-3 border-t border-gray-100">

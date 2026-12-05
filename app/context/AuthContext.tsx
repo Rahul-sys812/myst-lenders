@@ -86,20 +86,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setFlowStateState(flow);
     try {
       localStorage.setItem(STORAGE_KEY_FLOW, flow);
-    } catch {}
+    } catch { }
   }, []);
 
   // Sync userProfile to localStorage whenever it changes after initialization
   const saveProfile = useCallback((profile: Partial<UserProfile>) => {
     try {
       localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
-    } catch {}
+    } catch { }
   }, []);
 
   // Compute login status (primary auth via verified email, backward compatible with existing mobile sessions)
   const isLoggedIn = Boolean(
     userProfile?.hasPaidAssessment ||
-      (userProfile?.isVerified && (userProfile?.email || userProfile?.mobile))
+    (userProfile?.isVerified && (userProfile?.email || userProfile?.mobile))
   );
 
   // Navigation helpers
@@ -184,7 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.removeItem(STORAGE_KEY_PROFILE);
       localStorage.removeItem(STORAGE_KEY_FLOW);
-    } catch {}
+    } catch { }
     setUserProfile(defaultUserProfile);
     setFlowState("landing");
     if (pathname !== "/") {

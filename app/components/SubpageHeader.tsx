@@ -28,7 +28,9 @@ export default function SubpageHeader({
       <div className="absolute inset-0 z-0">
         <img
           src="/images/subpage.jpg"
-          alt="MYST Subpage Banner"
+          alt={`${title} – MYST Money`}
+          width={1200}
+          height={800}
           loading="eager"
           decoding="sync"
           className="w-full h-full object-cover object-center opacity-85 absolute inset-0 select-none"
@@ -55,6 +57,12 @@ export default function SubpageHeader({
           {title}
         </h1>
 
+        {subtitle && (
+          <p className="text-xs sm:text-sm text-slate-200 max-w-2xl mx-auto mt-2.5 font-medium drop-shadow-sm">
+            {subtitle}
+          </p>
+        )}
+
         {/* Signature Soft Light Accent Divider */}
         <motion.div
           initial={{ scaleX: 0, opacity: 0 }}
@@ -65,30 +73,34 @@ export default function SubpageHeader({
           <span className="h-[2.5px] w-14 rounded-full bg-gradient-to-r from-emerald-300/85 to-sky-300/85" />
         </motion.div>
 
-        {/* Breadcrumb Navigation: Home » About */}
-        <nav className="flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold mt-3.5 text-slate-200 drop-shadow-sm">
-          {breadcrumbs.map((item, index) => {
-            const isLast = index === breadcrumbs.length - 1;
-            return (
-              <span key={index} className="flex items-center gap-2">
-                {item.href && !isLast ? (
-                  <Link
-                    href={item.href}
-                    className="text-slate-300 hover:text-white transition-colors underline-offset-4 hover:underline"
-                  >
-                    {item.label}
-                  </Link>
-                ) : (
-                  <span className="text-emerald-200 font-bold">{item.label}</span>
-                )}
-                {!isLast && (
-                  <span className="text-slate-400 font-bold tracking-tight">
-                    »
-                  </span>
-                )}
-              </span>
-            );
-          })}
+        {/* Semantic Breadcrumb Navigation */}
+        <nav aria-label="Breadcrumb" className="mt-3.5 text-xs sm:text-sm font-semibold text-slate-200 drop-shadow-sm">
+          <ol className="flex items-center justify-center flex-wrap gap-2">
+            {breadcrumbs.map((item, index) => {
+              const isLast = index === breadcrumbs.length - 1;
+              return (
+                <li key={item.label} className="flex items-center gap-2">
+                  {item.href && !isLast ? (
+                    <Link
+                      href={item.href}
+                      className="text-slate-300 hover:text-white transition-colors underline-offset-4 hover:underline"
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <span aria-current="page" className="text-emerald-200 font-bold">
+                      {item.label}
+                    </span>
+                  )}
+                  {!isLast && (
+                    <span aria-hidden="true" className="text-slate-400 font-bold tracking-tight">
+                      »
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
         </nav>
 
       </motion.div>

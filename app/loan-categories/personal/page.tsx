@@ -1,97 +1,65 @@
-"use client";
+import type { Metadata } from "next";
+import PersonalLoanClient from "./PersonalLoanClient";
+import { JsonLd } from "../../components/JsonLd";
+import { LOAN_CATEGORY_FAQS } from "../../data/faqs";
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildGraph,
+  buildPageMetadata,
+  buildServiceSchema,
+  buildWebPageSchema,
+} from "@/lib/seo";
 
-import Link from "next/link";
-import Image from "next/image";
-import PageWrapper from "../../components/PageWrapper";
-import SubpageHeader from "../../components/SubpageHeader";
-import { ArrowRight, User } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
-import { ScrollReveal } from "../../components/MotionPrimitives";
+const PAGE_TITLE = "Personal & Multi-Utility Loans Up to ₹25 Lakhs India";
+const PAGE_DESC =
+  "Compare unsecured all-purpose personal loans up to ₹25 Lakhs from 10.99% p.a. across 38+ RBI-registered banks & NBFCs for weddings, travel, or debt consolidation.";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
+  path: "/loan-categories/personal",
+  keywords: [
+    "personal loan up to 25 lakhs",
+    "debt consolidation personal loan India",
+    "wedding and travel personal loan",
+    "compare RBI registered personal loans",
+  ],
+  image: {
+    url: "/images/loan-personal.jpg",
+    width: 1200,
+    height: 800,
+    alt: "Personal and multi-utility loans up to ₹25 Lakhs with zero end-use restrictions on MYST Money",
+  },
+});
 
 export default function PersonalLoanPage() {
-  const { isLoggedIn, goToDashboard } = useAuth();
+  const schema = buildGraph([
+    buildWebPageSchema({
+      type: "WebPage",
+      path: "/loan-categories/personal",
+      name: PAGE_TITLE,
+      description: PAGE_DESC,
+    }),
+    buildServiceSchema({
+      path: "/loan-categories/personal",
+      name: "Personal & Multi-Utility Loan Discovery",
+      description:
+        "Match multi-purpose personal loan requirements up to ₹25 Lakhs across RBI-regulated banks and NBFCs.",
+      serviceType: "Personal Loan Matching",
+    }),
+    buildFaqSchema(LOAN_CATEGORY_FAQS.personal),
+    buildBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Loan Categories", path: "/loan-categories" },
+      { name: "Personal Loans", path: "/loan-categories/personal" },
+    ]),
+  ]);
+
   return (
-    <PageWrapper>
-      <SubpageHeader
-        title="Personal & Multi-Utility Loans"
-        subtitle="Unsecured all-purpose financing up to ₹25 Lakhs with zero end-use restrictions and flexible repayment."
-        tag="ALL-PURPOSE PERSONAL CREDIT"
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Loan Categories", href: "/loan-categories" },
-          { label: "Personal Loans" },
-        ]}
-      />
-
-      <section className="py-20 lg:py-28 bg-white relative">
-        <ScrollReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-mono font-bold uppercase">
-                <User size={14} className="text-slate-700" />
-                NO END-USE RESTRICTIONS
-              </div>
-
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-950 tracking-tight leading-tight">
-                Money for Life&apos;s Big Moments with Personal Credit
-              </h2>
-
-              <p className="text-base text-gray-700 leading-relaxed">
-                Whether planning a dream wedding, modernizing your apartment, consolidating high-interest credit card debt, or funding international higher education, MYST scans 38+ RBI-registered lenders to find personal loan offers that minimize your monthly EMI burden.
-              </p>
-
-              <div className="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center font-mono">
-                <div>
-                  <span className="text-[10px] text-slate-500 uppercase tracking-wider block">INTEREST RATE</span>
-                  <span className="text-base sm:text-lg font-black text-slate-950">10.99% - 16.0%</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 uppercase tracking-wider block">MAX SANCTION</span>
-                  <span className="text-base sm:text-lg font-black text-slate-950">Up to ₹25 Lakhs</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 uppercase tracking-wider block">TENURE</span>
-                  <span className="text-base sm:text-lg font-black text-slate-950">12 - 60 Mos</span>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                {isLoggedIn ? (
-                  <button
-                    onClick={goToDashboard}
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.45)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.6)] ring-1 ring-white/20 hover:ring-white/35 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer overflow-hidden"
-                  >
-                    <span className="relative z-10">Check Personal Loan Offers (Dashboard)</span>
-                    <ArrowRight size={16} className="relative z-10 transition-transform duration-200 group-hover:translate-x-1" />
-                  </button>
-                ) : (
-                  <Link
-                    href="/#home"
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.45)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.6)] ring-1 ring-white/20 hover:ring-white/35 transition-all transform hover:-translate-y-0.5 active:scale-95 overflow-hidden"
-                  >
-                    <span className="relative z-10">Check Personal Loan Offers (₹99)</span>
-                    <ArrowRight size={16} className="relative z-10 transition-transform duration-200 group-hover:translate-x-1" />
-                  </Link>
-                )}
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 relative">
-              <div className="rounded-3xl overflow-hidden border-2 border-emerald-500/30 shadow-2xl relative bg-gray-900">
-                <Image
-                  src="/images/loan-personal.jpg"
-                  alt="Personal Multi-Utility Loan"
-                  width={600}
-                  height={450}
-                  className="object-cover w-full h-auto"
-                />
-              </div>
-            </div>
-          </div>
-
-        </ScrollReveal>
-      </section>
-    </PageWrapper>
+    <>
+      <JsonLd data={schema} />
+      <PersonalLoanClient />
+    </>
   );
 }

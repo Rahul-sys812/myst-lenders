@@ -1,24 +1,57 @@
-"use client";
+import type { Metadata } from "next";
+import BlogClient from "./BlogClient";
+import { JsonLd } from "../components/JsonLd";
+import { BLOG_POSTS } from "../data/blogPosts";
+import {
+  buildBlogSchema,
+  buildBreadcrumbSchema,
+  buildGraph,
+  buildPageMetadata,
+  buildWebPageSchema,
+} from "@/lib/seo";
 
-import PageWrapper from "../components/PageWrapper";
-import SubpageHeader from "../components/SubpageHeader";
-import BlogSection from "../components/BlogSection";
+const PAGE_TITLE = "Financial Insights, CIBIL Tips & RBI Lending Guides";
+const PAGE_DESC =
+  "Read expert guides on boosting your CIBIL score above 750, understanding RBI Digital Lending Guidelines 2026, and comparing loan APR interest rates.";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
+  path: "/blog",
+  keywords: [
+    "CIBIL score improvement guide",
+    "RBI digital lending guidelines 2026",
+    "reducing balance vs flat interest rate",
+    "MYST Money financial blog",
+    "personal loan tips India",
+  ],
+  image: {
+    url: "/images/blog-rbi.jpg",
+    width: 1200,
+    height: 802,
+    alt: "MYST Money financial insights, CIBIL optimization guides, and RBI lending updates",
+  },
+});
 
 export default function BlogPage() {
-  return (
-    <PageWrapper>
-      <SubpageHeader
-        title="Financial Insights & Guides"
-        subtitle="Expert borrowing guides, credit score optimization strategies, and RBI regulatory updates curated by banking veterans."
-        tag="CREDIT INTELLIGENCE JOURNAL"
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Blog & Insights" },
-        ]}
-      />
+  const schema = buildGraph([
+    buildWebPageSchema({
+      type: "CollectionPage",
+      path: "/blog",
+      name: PAGE_TITLE,
+      description: PAGE_DESC,
+    }),
+    buildBlogSchema(BLOG_POSTS),
+    buildBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Blog & Insights", path: "/blog" },
+    ]),
+  ]);
 
-      {/* Main Blog Section */}
-      <BlogSection />
-    </PageWrapper>
+  return (
+    <>
+      <JsonLd data={schema} />
+      <BlogClient />
+    </>
   );
 }

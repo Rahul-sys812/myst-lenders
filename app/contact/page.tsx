@@ -1,24 +1,55 @@
-"use client";
+import type { Metadata } from "next";
+import ContactClient from "./ContactClient";
+import { JsonLd } from "../components/JsonLd";
+import {
+  buildBreadcrumbSchema,
+  buildContactPageEntitySchema,
+  buildGraph,
+  buildPageMetadata,
+  buildWebPageSchema,
+} from "@/lib/seo";
 
-import PageWrapper from "../components/PageWrapper";
-import SubpageHeader from "../components/SubpageHeader";
-import ContactSection from "../components/ContactSection";
+const PAGE_TITLE = "Contact Support Desk & Sirsa Haryana Office";
+const PAGE_DESC =
+  "Contact MYST Money support via phone (+91 9467101648), email (contact@mystmoney.in), WhatsApp, or inquiry form. Registered office in Sirsa, Haryana.";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
+  path: "/contact",
+  keywords: [
+    "contact MYST Money",
+    "MYST Money helpline number",
+    "MYST Money Sirsa Haryana",
+    "loan support desk India",
+  ],
+  image: {
+    url: "/images/subpage.jpg",
+    width: 1200,
+    height: 800,
+    alt: "Contact MYST Money borrower support desk and registered office in Sirsa, Haryana",
+  },
+});
 
 export default function ContactPage() {
-  return (
-    <PageWrapper>
-      <SubpageHeader
-        title="Contact Us"
-        subtitle="Have questions regarding lender matching, assessment fees, or CIBIL verification? Our financial specialists respond within 15 minutes."
-        tag="24/7 DEDICATED BORROWER SUPPORT"
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Contact" },
-        ]}
-      />
+  const schema = buildGraph([
+    buildWebPageSchema({
+      type: "ContactPage",
+      path: "/contact",
+      name: PAGE_TITLE,
+      description: PAGE_DESC,
+    }),
+    buildContactPageEntitySchema(),
+    buildBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Contact", path: "/contact" },
+    ]),
+  ]);
 
-      {/* Main Contact Section with Inquiry Form, Registered Addresses & Full-Width Google Map */}
-      <ContactSection showMap={true} />
-    </PageWrapper>
+  return (
+    <>
+      <JsonLd data={schema} />
+      <ContactClient />
+    </>
   );
 }

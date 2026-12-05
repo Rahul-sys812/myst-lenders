@@ -133,10 +133,10 @@ export default function TestimonialsCarousel() {
                       <span className="text-[10px] font-mono text-emerald-700 font-bold uppercase tracking-wider block">
                         {current.categoryTag}
                       </span>
-                      <h4 className="text-base sm:text-lg font-extrabold text-slate-950 flex items-center gap-2">
+                      <h3 className="text-base sm:text-lg font-extrabold text-slate-950 flex items-center gap-2">
                         {current.name}
                         <ShieldCheck size={16} className="text-emerald-600" />
-                      </h4>
+                      </h3>
                       <span className="text-xs text-slate-600 font-semibold">{current.role} • {current.city}</span>
                     </div>
                   </div>

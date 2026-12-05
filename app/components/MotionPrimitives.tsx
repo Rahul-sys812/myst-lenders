@@ -457,13 +457,13 @@ export function AnimatedCtaBanner({
                 <span>{eyebrow}</span>
               </div>
 
-              <h4
+              <h2
                 className={`text-xl sm:text-2xl font-black tracking-tight ${
                   isDark ? "text-white" : "text-slate-950"
                 }`}
               >
                 {title}
-              </h4>
+              </h2>
               <p
                 className={`text-xs sm:text-sm font-medium max-w-xl ${
                   isDark ? "text-slate-300" : "text-slate-600"

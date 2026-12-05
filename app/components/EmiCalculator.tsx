@@ -111,7 +111,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
               {/* Slider 1: Loan Amount */}
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                  <label htmlFor="emi-loan-amount" className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                     Loan Amount Required
                   </label>
                   <span className="text-xl sm:text-2xl font-black text-slate-950 font-mono bg-gray-50 px-4 py-1 rounded-xl border border-gray-200">
@@ -119,6 +119,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
                   </span>
                 </div>
                 <input
+                  id="emi-loan-amount"
                   type="range"
                   min={25000}
                   max={4000000}
@@ -136,7 +137,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
               {/* Slider 2: Interest Rate */}
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                  <label htmlFor="emi-interest-rate" className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                     Interest Rate (% p.a.)
                   </label>
                   <span className="text-xl sm:text-2xl font-black text-[#1a7a3c] font-mono bg-gray-50 px-4 py-1 rounded-xl border border-gray-200">
@@ -144,6 +145,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
                   </span>
                 </div>
                 <input
+                  id="emi-interest-rate"
                   type="range"
                   min={9.5}
                   max={24.0}
@@ -161,7 +163,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
               {/* Slider 3: Tenure */}
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                  <label htmlFor="emi-tenure-years" className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                     Repayment Tenure
                   </label>
                   <span className="text-xl sm:text-2xl font-black text-slate-950 font-mono bg-gray-50 px-4 py-1 rounded-xl border border-gray-200">
@@ -169,6 +171,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
                   </span>
                 </div>
                 <input
+                  id="emi-tenure-years"
                   type="range"
                   min={1}
                   max={7}

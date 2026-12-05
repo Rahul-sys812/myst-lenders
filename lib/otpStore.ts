@@ -167,7 +167,7 @@ export function markOtpSentCooldown(identifier: string) {
 
 const SUPPORT_REPLY_TO_EMAIL = "contact@mystmoney.in";
 const BRAND_NAME = "MYST Money";
-const BRAND_WEBSITE = "https://mystmoney.in";
+const BRAND_DOMAIN = "mystmoney.in";
 
 export interface ResolvedSmtpConfig {
   host: string;
@@ -177,13 +177,23 @@ export interface ResolvedSmtpConfig {
   pass: string;
   fromAddress: string;
   fromHeader: string;
-  replyTo: string;
+  replyTo?: string;
+}
+
+function extractEmailDomain(address: string): string {
+  const match = address.match(/<([^>]+)>/);
+  const email = (match ? match[1] : address).trim().toLowerCase();
+  const atIdx = email.lastIndexOf("@");
+  return atIdx >= 0 ? email.slice(atIdx + 1) : "";
 }
 
 /**
  * Resolves SMTP connection and sender settings from environment variables.
  * Falls back cleanly to Gmail SMTP (smtp.gmail.com, port 465, secure: true)
  * when SMTP_HOST is not configured.
+ *
+ * Aligns Reply-To automatically so cross-domain Reply-To mismatches do not trigger
+ * Gmail spam filters when using a consumer @gmail.com sender.
  */
 export function resolveSmtpConfig(): ResolvedSmtpConfig {
   const configuredHost = (process.env.SMTP_HOST || "").trim();
@@ -217,6 +227,12 @@ export function resolveSmtpConfig(): ResolvedSmtpConfig {
       ? fromAddress
       : `${BRAND_NAME} <${fromAddress}>`;
 
+  const explicitReplyTo = (process.env.SMTP_REPLY_TO || "").trim();
+  const senderDomain = extractEmailDomain(fromAddress);
+  const isBrandDomainSender =
+    senderDomain === BRAND_DOMAIN || senderDomain.endsWith(`.${BRAND_DOMAIN}`);
+  const replyTo = explicitReplyTo || (isBrandDomainSender ? SUPPORT_REPLY_TO_EMAIL : undefined);
+
   return {
     host,
     port,
@@ -225,32 +241,31 @@ export function resolveSmtpConfig(): ResolvedSmtpConfig {
     pass,
     fromAddress,
     fromHeader,
-    replyTo: SUPPORT_REPLY_TO_EMAIL,
+    replyTo,
   };
 }
 
 /**
- * Builds clean, responsive HTML and plain-text email content for MYST Money OTP verification.
- * Designed for high inbox deliverability without promotional or spam-trigger phrasing.
+ * Builds clean, link-free HTML and plain-text email content for MYST Money OTP verification.
+ * Avoids outbound hyperlinks and off-domain phishing triggers for optimal Gmail inbox placement.
  */
 export function buildMystOtpEmailContent(otp: string) {
   const cleanOtp = otp.replace(/\D/g, "").slice(0, 6);
   const year = new Date().getFullYear();
 
   const text = [
-    `${BRAND_NAME} - Email Verification Code`,
+    `${BRAND_NAME} - Verification Code`,
     "",
-    `Use the 6-digit verification code below to confirm your email address and continue on ${BRAND_NAME}:`,
+    `Use this 6-digit verification code to sign in to ${BRAND_NAME}:`,
     "",
     `Verification Code: ${cleanOtp}`,
     "",
-    `This code is valid for 5 minutes. For your security, do not share this code with anyone. ${BRAND_NAME} representatives will never ask for your verification code.`,
+    `This code is valid for 5 minutes. For your security, do not share this code with anyone. ${BRAND_NAME} staff will never ask for your verification code.`,
     "",
     "If you did not request this verification code, you can safely ignore this email.",
     "",
     "---",
-    BRAND_NAME,
-    `Website: ${BRAND_WEBSITE}`,
+    `${BRAND_NAME} | ${BRAND_DOMAIN}`,
     `Support: ${SUPPORT_REPLY_TO_EMAIL}`,
     `This is an automated transactional message from ${BRAND_NAME}.`,
   ].join("\n");
@@ -260,52 +275,44 @@ export function buildMystOtpEmailContent(otp: string) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <title>${BRAND_NAME} Verification Code</title>
 </head>
-<body style="margin:0;padding:0;background-color:#f4f6f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;-webkit-font-smoothing:antialiased;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f5;padding:28px 16px;">
+<body style="margin:0;padding:0;background-color:#f4f6f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#111827;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f5;padding:24px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:520px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:480px;background-color:#ffffff;border-radius:10px;border:1px solid #e5e7eb;">
           <tr>
-            <td style="background-color:#156330;padding:22px 28px;text-align:left;">
-              <div style="font-size:19px;font-weight:700;letter-spacing:0.3px;color:#ffffff;">${BRAND_NAME}</div>
-              <div style="font-size:12px;color:#dcfce7;margin-top:4px;">Account &amp; Application Verification</div>
+            <td style="background-color:#156330;padding:18px 24px;text-align:left;border-radius:10px 10px 0 0;">
+              <div style="font-size:18px;font-weight:700;color:#ffffff;">${BRAND_NAME}</div>
             </td>
           </tr>
           <tr>
-            <td style="padding:28px;">
-              <h1 style="margin:0 0 12px;font-size:19px;font-weight:700;line-height:1.3;color:#111827;">Confirm your email address</h1>
-              <p style="margin:0 0 22px;font-size:14px;line-height:1.6;color:#374151;">
-                Use the 6-digit verification code below to verify your email address and continue your application on <strong>${BRAND_NAME}</strong>.
+            <td style="padding:24px;">
+              <h1 style="margin:0 0 12px;font-size:18px;font-weight:700;line-height:1.3;color:#111827;">Your verification code</h1>
+              <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#374151;">
+                Use the 6-digit verification code below to sign in to your <strong>${BRAND_NAME}</strong> session.
               </p>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:22px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:20px;">
                 <tr>
-                  <td align="center" style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:18px 16px;">
-                    <div style="font-size:12px;font-weight:600;color:#156330;margin-bottom:8px;">One-Time Verification Code</div>
-                    <div style="font-family:'Courier New',Courier,monospace;font-size:30px;font-weight:700;letter-spacing:6px;color:#0f4a24;">${cleanOtp}</div>
+                  <td align="center" style="background-color:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;">
+                    <div style="font-family:'Courier New',Courier,monospace;font-size:28px;font-weight:700;letter-spacing:6px;color:#0f4a24;">${cleanOtp}</div>
                   </td>
                 </tr>
               </table>
-              <p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#374151;">
-                This code is valid for <strong>5 minutes</strong>. For your security, do not share this code with anyone. ${BRAND_NAME} representatives will never ask for your verification code.
+              <p style="margin:0 0 10px;font-size:13px;line-height:1.6;color:#374151;">
+                This code expires in <strong>5 minutes</strong>. For your security, never share this code with anyone.
               </p>
               <p style="margin:0;font-size:12px;line-height:1.5;color:#6b7280;">
-                If you did not request this verification code, you can safely ignore this email.
+                If you did not request this code, you can safely ignore this email.
               </p>
             </td>
           </tr>
           <tr>
-            <td style="background-color:#f9fafb;padding:18px 28px;border-top:1px solid #e5e7eb;text-align:left;font-size:11px;line-height:1.6;color:#6b7280;">
-              <div style="font-weight:600;color:#374151;">
-                ${BRAND_NAME} &bull; <a href="${BRAND_WEBSITE}" style="color:#156330;text-decoration:none;">${BRAND_WEBSITE}</a>
-              </div>
-              <div style="margin-top:4px;">
-                Need assistance? Reply to this email or contact <a href="mailto:${SUPPORT_REPLY_TO_EMAIL}" style="color:#374151;text-decoration:underline;">${SUPPORT_REPLY_TO_EMAIL}</a>.
-              </div>
-              <div style="margin-top:6px;color:#9ca3af;">
-                This is an automated transactional message sent for your email verification on ${BRAND_NAME}. &copy; ${year} ${BRAND_NAME}.
+            <td style="background-color:#f9fafb;padding:14px 24px;border-top:1px solid #e5e7eb;text-align:left;font-size:11px;line-height:1.5;color:#6b7280;border-radius:0 0 10px 10px;">
+              <div style="font-weight:600;color:#374151;">${BRAND_NAME} &bull; ${BRAND_DOMAIN}</div>
+              <div style="margin-top:4px;color:#9ca3af;">
+                This is an automated transactional message from ${BRAND_NAME}. &copy; ${year} ${BRAND_NAME}.
               </div>
             </td>
           </tr>
@@ -385,7 +392,7 @@ export async function dispatchEmailOtp(
     await transporter.sendMail({
       from: smtpConfig.fromHeader,
       to: cleanEmail,
-      replyTo: smtpConfig.replyTo,
+      ...(smtpConfig.replyTo ? { replyTo: smtpConfig.replyTo } : {}),
       subject: `Your ${BRAND_NAME} verification code: ${cleanOtp}`,
       text,
       html,

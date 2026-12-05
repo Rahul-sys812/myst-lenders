@@ -1,12 +1,47 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "./context/AuthContext";
+import { JsonLd } from "./components/JsonLd";
+import {
+  SITE_URL,
+  SITE_NAME,
+  DEFAULT_OG_IMAGE,
+  toAbsoluteUrl,
+  buildGlobalOrganizationAndWebsiteSchema,
+} from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "MYST Money – Find the Right Loan from Trusted Lenders",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "MYST Money – RBI-Registered Loan & Lender Discovery Platform India",
+    template: "%s | MYST Money",
+  },
   description:
-    "MYST Money matches your profile with the most suitable RBI-registered lenders so you can apply with confidence. Personalized lender recommendations, multiple loan options, safe & secure.",
-  keywords: "loan, lender discovery, personal loan, MYST Money, RBI registered lenders, loan matching",
+    "MYST Money matches your profile with 38+ RBI-registered Scheduled Commercial Banks and NBFCs for a flat ₹99 assessment fee with soft CIBIL checks and direct bank links.",
+  keywords: [
+    "MYST Money",
+    "RBI registered lenders India",
+    "loan discovery platform",
+    "personal loan matching",
+    "soft credit check loan eligibility",
+    "compare banks and NBFCs India",
+  ],
+  applicationName: SITE_NAME,
+  manifest: "/manifest.webmanifest",
+  alternates: {
+    canonical: toAbsoluteUrl("/"),
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   icons: {
     icon: [
       { url: "/favicon.ico" },
@@ -19,15 +54,39 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "MYST Money – Lender Discovery Platform",
-    description: "Find the Right Loan. From Trusted Lenders.",
+    title: "MYST Money – RBI-Registered Loan & Lender Discovery Platform India",
+    description:
+      "Compare 38+ RBI-registered Scheduled Banks and NBFCs via soft eligibility checks and unlock direct application portals without broker spam.",
+    url: toAbsoluteUrl("/"),
+    siteName: SITE_NAME,
+    locale: "en_IN",
     type: "website",
+    images: [
+      {
+        url: toAbsoluteUrl(DEFAULT_OG_IMAGE.url),
+        width: DEFAULT_OG_IMAGE.width,
+        height: DEFAULT_OG_IMAGE.height,
+        alt: DEFAULT_OG_IMAGE.alt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "MYST Money – RBI-Registered Loan & Lender Discovery Platform India",
+    description:
+      "Compare 38+ RBI-registered banks & NBFCs via soft CIBIL checks for a flat ₹99 assessment fee.",
+    images: [
+      {
+        url: toAbsoluteUrl(DEFAULT_OG_IMAGE.url),
+        alt: DEFAULT_OG_IMAGE.alt,
+      },
+    ],
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en-IN" className="h-full antialiased">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -37,6 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-full bg-white text-slate-900 font-sans">
+        <JsonLd data={buildGlobalOrganizationAndWebsiteSchema()} />
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

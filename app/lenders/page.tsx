@@ -1,454 +1,65 @@
-"use client";
-
-import { useState, useEffect, useMemo } from "react";
-import PageWrapper from "../components/PageWrapper";
-import SubpageHeader from "../components/SubpageHeader";
+import type { Metadata } from "next";
+import LendersClient from "./LendersClient";
+import { JsonLd } from "../components/JsonLd";
+import { LENDERS_PAGE_FAQS } from "../data/faqs";
 import {
-  LENDERS_DATABASE,
-  LENDER_SECTIONS,
-  normalizeLenderCategory,
-} from "../data/lenders";
-import {
-  Search,
-  ArrowRight,
-  ExternalLink,
-  Star,
-  Lock,
-  Unlock,
-} from "lucide-react";
-import { useAuth } from "../context/AuthContext";
-import { supabase, isSupabaseConfigured } from "@/lib/supabase";
-import { motion } from "framer-motion";
-import AuthModal from "../components/AuthModal";
-import ProfileModal from "../components/ProfileModal";
-import PaymentModal from "../components/PaymentModal";
-import { Lender, LenderCategory, UserProfile } from "../types";
-import { AnimatedCtaBanner, ScrollReveal } from "../components/MotionPrimitives";
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildGraph,
+  buildPageMetadata,
+  buildServiceSchema,
+  buildWebPageSchema,
+} from "@/lib/seo";
 
-export default function LendersDirectoryPage() {
-  const {
-    userProfile,
-    isLoggedIn,
-    loginSuccess,
-    completeProfile,
-    completePayment,
-    goToDashboard,
-  } = useAuth();
+const PAGE_TITLE = "38+ RBI-Registered Banks & NBFC Lenders Directory";
+const PAGE_DESC =
+  "Browse 38+ RBI-registered Scheduled Commercial Banks & NBFCs on MYST Money for salaried, self-employed MSME, and instant personal loans in India.";
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterCategory, setFilterCategory] = useState<"all" | LenderCategory>("all");
-  const [lendersList, setLendersList] = useState<Lender[]>(LENDERS_DATABASE);
+export const metadata: Metadata = buildPageMetadata({
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
+  path: "/lenders",
+  keywords: [
+    "RBI registered banks and NBFCs list",
+    "HDFC ICICI SBI Kotak personal loan partners",
+    "MYST Money lenders directory",
+    "verified instant loan NBFCs India",
+  ],
+  image: {
+    url: "/images/banner-2.jpg",
+    width: 1376,
+    height: 768,
+    alt: "Directory of 38+ RBI-registered banks and NBFC lenders on MYST Money",
+  },
+});
 
-  // Auto-sync dynamic rates from Supabase database with strict category normalization
-  useEffect(() => {
-    async function loadLiveLenders() {
-      if (isSupabaseConfigured()) {
-        try {
-          const { data, error } = await supabase
-            .from("lenders")
-            .select("*")
-            .order("rating", { ascending: false });
-
-          if (!error && Array.isArray(data) && data.length > 0) {
-            setLendersList(
-              data.map((row: any) => ({
-                ...row,
-                category: normalizeLenderCategory(row?.category, row?.id),
-              }))
-            );
-          }
-        } catch {
-          // silently fallback to LENDERS_DATABASE
-        }
-      }
-    }
-    loadLiveLenders();
-  }, []);
-
-  // Modals for inline unlock flow
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
-  const [evaluateOnPaymentOpen, setEvaluateOnPaymentOpen] = useState(true);
-  const [evaluationRunId, setEvaluationRunId] = useState(0);
-  const [initialEmail, setInitialEmail] = useState("");
-
-  // Business gate: Only unlocked if user is logged in AND has paid the ₹99 assessment fee
-  const isUnlocked = Boolean(isLoggedIn && userProfile.hasPaidAssessment);
-
-  const handleStartUnlock = () => {
-    if (!isLoggedIn) {
-      setIsAuthOpen(true);
-      return;
-    }
-    if (!userProfile.hasPaidAssessment) {
-      if (!userProfile.panNumber) {
-        setIsProfileOpen(true);
-      } else {
-        setEvaluateOnPaymentOpen(false);
-        setIsPaymentOpen(true);
-      }
-      return;
-    }
-    goToDashboard();
-  };
-
-  const handleAuthSuccess = (verifiedEmail: string) => {
-    loginSuccess(verifiedEmail);
-    setIsAuthOpen(false);
-    if (!userProfile.hasPaidAssessment) {
-      setIsProfileOpen(true);
-    }
-  };
-
-  const handleProfileComplete = (updatedDetails: Partial<UserProfile>) => {
-    completeProfile(updatedDetails);
-    setIsProfileOpen(false);
-    setEvaluateOnPaymentOpen(true);
-    setEvaluationRunId((prev) => prev + 1);
-    setIsPaymentOpen(true);
-  };
-
-  const handlePaymentSuccess = ({ paymentId }: { paymentId: string; amount: number }) => {
-    completePayment(paymentId);
-    setIsPaymentOpen(false);
-  };
-
-  const categoryCounts = useMemo(() => {
-    const counts: Record<LenderCategory, number> = {
-      salaried: 0,
-      self_employed: 0,
-      payday: 0,
-    };
-    for (const lender of lendersList) {
-      counts[normalizeLenderCategory(lender.category, lender.id)] += 1;
-    }
-    return counts;
-  }, [lendersList]);
-
-  const sectionsToRender = useMemo(() => {
-    const q = searchTerm.trim().toLowerCase();
-    const targetSections =
-      filterCategory === "all"
-        ? LENDER_SECTIONS
-        : LENDER_SECTIONS.filter((sec) => sec.id === filterCategory);
-
-    return targetSections
-      .map((section) => {
-        const matched = lendersList.filter((lender) => {
-          if (normalizeLenderCategory(lender.category, lender.id) !== section.id) return false;
-          if (!q) return true;
-          return (
-            lender.name.toLowerCase().includes(q) ||
-            lender.loanType.toLowerCase().includes(q)
-          );
-        });
-        return {
-          ...section,
-          lenders: matched,
-        };
-      })
-      .filter((sec) => filterCategory !== "all" || sec.lenders.length > 0);
-  }, [lendersList, filterCategory, searchTerm]);
-
-  const renderLenderCard = (lender: Lender, idx: number) => (
-    <motion.div
-      key={lender.id}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.04 }}
-      transition={{ duration: 0.4, delay: Math.min(idx % 6, 5) * 0.05 }}
-      whileHover={{ y: isUnlocked ? -5 : -2 }}
-      className={`p-6 rounded-3xl bg-white border transition-shadow duration-300 flex flex-col justify-between space-y-5 group ${
-        isUnlocked
-          ? "border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-xl hover:border-emerald-300"
-          : "border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:border-slate-300"
-      }`}
-    >
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-gray-200 p-1.5 flex items-center justify-center shadow-xs overflow-hidden flex-shrink-0 relative">
-              {lender.logo ? (
-                <img
-                  src={lender.logo}
-                  alt={lender.name}
-                  className="w-full h-full object-contain"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                    const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-                    if (fallback) fallback.style.display = "flex";
-                  }}
-                />
-              ) : null}
-              <div
-                style={{ display: lender.logo ? "none" : "flex" }}
-                className="w-full h-full rounded-xl bg-[#031109] text-emerald-400 font-black text-sm items-center justify-center font-mono"
-              >
-                {lender.name.substring(0, 2).toUpperCase()}
-              </div>
-            </div>
-            <div>
-              <h3 className="text-base font-extrabold text-slate-950 group-hover:text-[#1a7a3c] transition-colors leading-snug">
-                {lender.name}
-              </h3>
-              <span className="text-[11px] font-mono uppercase tracking-wider text-slate-600 font-bold">
-                {lender.badge || lender.loanType}
-              </span>
-            </div>
-          </div>
-
-          <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-[#1a7a3c] font-bold border border-emerald-200">
-            RBI Verified
-          </span>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 grid grid-cols-2 gap-3 font-mono text-xs relative overflow-hidden">
-          {isUnlocked ? (
-            <>
-              <div>
-                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
-                  Interest Rate
-                </span>
-                <span className="font-black text-[#1a7a3c] text-sm">
-                  {lender.interestRateDisplay}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
-                  Max Amount
-                </span>
-                <span className="font-black text-slate-950 text-sm">
-                  ₹{(lender.maxAmount / 100000).toFixed(1)} Lakhs
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
-                  Tenure
-                </span>
-                <span className="font-bold text-slate-900">{lender.tenureMonths}</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
-                  Disbursal
-                </span>
-                <span className="font-bold text-slate-900">{lender.approvalTime}</span>
-              </div>
-            </>
-          ) : (
-            <>
-              <div>
-                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
-                  Interest Rate
-                </span>
-                <span className="font-extrabold text-slate-700 text-sm tracking-wider flex items-center gap-1 select-none">
-                  <Lock size={11} className="text-emerald-700" />
-                  •••• p.a.
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
-                  Max Amount
-                </span>
-                <span className="font-extrabold text-slate-700 text-sm tracking-wider flex items-center gap-1 select-none">
-                  <Lock size={11} className="text-emerald-700" />
-                  ₹••• Lakhs
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
-                  Tenure
-                </span>
-                <span className="font-bold text-slate-700 select-none">•• to •• Months</span>
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-700 font-bold uppercase tracking-wider block">
-                  Disbursal
-                </span>
-                <span className="font-bold text-slate-700 select-none">•• Mins/Hours</span>
-              </div>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5 text-xs text-amber-500 font-bold">
-          <Star size={13} className="fill-amber-400 text-amber-400" />
-          <span>{lender.rating}</span>
-          <span className="text-slate-700 font-semibold">
-            ({lender.reviewsCount.toLocaleString("en-IN")} reviews)
-          </span>
-        </div>
-      </div>
-
-      <div className="pt-2 border-t border-gray-100">
-        {isUnlocked ? (
-          <a
-            href={lender.applyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1a7a3c] to-[#156330] hover:from-[#156330] hover:to-[#0f4a24] text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md cursor-pointer"
-          >
-            <span>Apply on Bank Portal</span>
-            <ExternalLink size={13} />
-          </a>
-        ) : (
-          <button
-            type="button"
-            onClick={handleStartUnlock}
-            className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-900 hover:text-[#1a7a3c] font-bold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200 hover:border-emerald-300 cursor-pointer"
-          >
-            <Lock size={12} className="text-[#1a7a3c]" />
-            <span>Unlock Rates &amp; Offers (₹99)</span>
-          </button>
-        )}
-      </div>
-    </motion.div>
-  );
+export default function LendersPage() {
+  const schema = buildGraph([
+    buildWebPageSchema({
+      type: "CollectionPage",
+      path: "/lenders",
+      name: PAGE_TITLE,
+      description: PAGE_DESC,
+    }),
+    buildServiceSchema({
+      path: "/lenders",
+      name: "MYST RBI-Registered Lender Directory & Rate Matching",
+      description:
+        "Filter and match with RBI-regulated Scheduled Commercial Banks and NBFCs across salaried, self-employed, and instant loan segments.",
+      serviceType: "Lender Discovery Directory",
+      feeInr: "99",
+    }),
+    buildFaqSchema(LENDERS_PAGE_FAQS),
+    buildBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "Lenders", path: "/lenders" },
+    ]),
+  ]);
 
   return (
-    <PageWrapper>
-      <SubpageHeader
-        title="38+ RBI-Registered Lenders"
-        subtitle="Exclusive directory of Scheduled Commercial Banks and licensed NBFCs across India."
-        tag="REGULATED FINANCIAL INSTITUTIONS"
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "Lenders" },
-        ]}
-      />
-
-      <section className="py-16 lg:py-24 bg-[#f8fbf9] relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          
-          {!isUnlocked ? (
-            <AnimatedCtaBanner
-              eyebrow="Confidential Pre-Approved Rates & Direct Links"
-              title="Institutional Interest Rates & Limits are Locked"
-              description="Real-time interest rates (from 10.49% p.a.), max credit lines (up to ₹1.5 Cr), and direct bank portals unlock immediately after your soft profile & ₹99 tech assessment."
-              buttonLabel="Unlock 38+ Lenders (Pay ₹99)"
-              onClick={handleStartUnlock}
-              icon={<Lock size={24} />}
-              variant="dark"
-              accent="emerald"
-            />
-          ) : (
-            <ScrollReveal className="p-6 rounded-3xl bg-slate-50 border border-slate-200 text-slate-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
-                  <Unlock size={20} />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold text-slate-950">
-                    Directory Unlocked — ₹99 Assessment Fee Active
-                  </h3>
-                  <p className="text-xs text-slate-600 mt-0.5">
-                    You have complete access to all categorized RBI-registered lenders with live interest rates, credit limits, and direct bank portal redirect links.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={goToDashboard}
-                className="btn-shine px-5 py-2.5 rounded-xl bg-[#1a7a3c] text-white text-xs font-bold shadow-sm hover:bg-[#156330] flex-shrink-0 flex items-center gap-1.5"
-              >
-                <span>My Dashboard</span>
-                <ArrowRight size={14} />
-              </button>
-            </ScrollReveal>
-          )}
-
-          {/* Search & 3-Category Filter Bar */}
-          <div className="p-6 rounded-3xl bg-white border border-gray-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="relative w-full md:w-96">
-              <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search by bank name or loan type..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-sm outline-none focus:border-[#1a7a3c] focus:bg-white transition-all font-medium"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 w-full md:w-auto font-mono text-xs flex-wrap">
-              {[
-                { id: "all", label: `All Sections (${lendersList.length})` },
-                { id: "salaried", label: `Salaried (${categoryCounts.salaried})` },
-                { id: "self_employed", label: `Self-Employed (${categoryCounts.self_employed})` },
-                { id: "payday", label: `Payday Loans (${categoryCounts.payday})` },
-              ].map((pill) => (
-                <button
-                  key={pill.id}
-                  onClick={() => setFilterCategory(pill.id as "all" | LenderCategory)}
-                  className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
-                    filterCategory === pill.id
-                      ? "bg-[#1a7a3c] text-white shadow-sm"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-                  }`}
-                >
-                  {pill.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Distinct Categorized Lender Sections */}
-          {sectionsToRender.length === 0 ? (
-            <div className="p-10 rounded-3xl bg-white border border-gray-200 text-center text-sm text-gray-500">
-              No matching lenders found for your current search filter.
-            </div>
-          ) : (
-            <div className="space-y-12">
-              {sectionsToRender.map((section) => (
-                <div key={section.id} className="space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-gray-200">
-                    <div>
-                      <div className="flex items-center gap-2.5 flex-wrap">
-                        <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-tight">
-                          {section.title}
-                        </h2>
-                        <span className="px-3 py-0.5 rounded-full bg-emerald-100 text-[#1a7a3c] text-xs font-bold border border-emerald-200">
-                          {section.lenders.length} {section.lenders.length === 1 ? "Lender" : "Lenders"}
-                        </span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-gray-600 mt-1">{section.subtitle}</p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {section.lenders.map((lender, idx) => renderLenderCard(lender, idx))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-
-        </div>
-      </section>
-
-      {/* Modals for Gated Flow on /lenders */}
-      <AuthModal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-        initialEmail={initialEmail}
-        onSuccess={handleAuthSuccess}
-      />
-
-      <ProfileModal
-        isOpen={isProfileOpen}
-        onClose={() => setIsProfileOpen(false)}
-        email={userProfile.email || initialEmail}
-        mobile={userProfile.mobile || ""}
-        onComplete={handleProfileComplete}
-      />
-
-      <PaymentModal
-        isOpen={isPaymentOpen}
-        onClose={() => setIsPaymentOpen(false)}
-        userProfile={userProfile}
-        evaluateProfile={evaluateOnPaymentOpen}
-        evaluationRunId={evaluationRunId}
-        onPaymentSuccess={handlePaymentSuccess}
-      />
-    </PageWrapper>
+    <>
+      <JsonLd data={schema} />
+      <LendersClient />
+    </>
   );
 }

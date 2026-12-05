@@ -37,9 +37,9 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
               <FaBuildingColumns size={24} />
             </div>
             <div>
-              <h4 className="text-sm font-extrabold text-slate-950 tracking-tight">
+              <p className="text-sm font-extrabold text-slate-950 tracking-tight">
                 RBI Registered Lenders Only
-              </h4>
+              </p>
               <p className="text-xs text-slate-700 mt-0.5 font-semibold leading-relaxed">
                 We work only with RBI registered Banks & NBFCs
               </p>
@@ -52,9 +52,9 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
               <FaShieldHalved size={24} />
             </div>
             <div>
-              <h4 className="text-sm font-extrabold text-slate-950 tracking-tight">
+              <p className="text-sm font-extrabold text-slate-950 tracking-tight">
                 Your Data, Your Control
-              </h4>
+              </p>
               <p className="text-xs text-slate-700 mt-0.5 font-semibold leading-relaxed">
                 We don't sell or share your data with anyone
               </p>
@@ -67,9 +67,9 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
               <FaCircleCheck size={24} />
             </div>
             <div>
-              <h4 className="text-sm font-extrabold text-slate-950 tracking-tight">
+              <p className="text-sm font-extrabold text-slate-950 tracking-tight">
                 Transparent & Reliable
-              </h4>
+              </p>
               <p className="text-xs text-slate-700 mt-0.5 font-semibold leading-relaxed">
                 No hidden charges. No false promises.
               </p>
@@ -157,9 +157,9 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
             {/* Column 2: COMPANY Links (Matching Sylgrin "COMPANY" column) */}
             <div className="lg:col-span-2 space-y-4">
-              <h5 className="text-xs font-extrabold uppercase tracking-widest text-white">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-white">
                 COMPANY
-              </h5>
+              </p>
               <ul className="space-y-2.5 text-xs text-gray-400 font-medium">
                 <li>
                   <Link href="/about" className="hover:text-emerald-400 transition-colors">
@@ -226,9 +226,9 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
             {/* Column 3: SERVICES Links (Matching Sylgrin "SERVICES" column) */}
             <div className="lg:col-span-3 space-y-4">
-              <h5 className="text-xs font-extrabold uppercase tracking-widest text-white">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-white">
                 SERVICES
-              </h5>
+              </p>
               <ul className="space-y-2.5 text-xs text-gray-400 font-medium">
                 <li>
                   <Link
@@ -283,7 +283,23 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
                     href="/loan-categories/education"
                     className="hover:text-emerald-400 transition-colors block text-left"
                   >
-                    Education Loans (Domestic & Abroad)
+                    Education Loans (Domestic &amp; Abroad)
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/loan-categories/lap"
+                    className="hover:text-emerald-400 transition-colors block text-left"
+                  >
+                    Loan Against Property (LAP)
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/loan-categories"
+                    className="hover:text-emerald-400 transition-colors block text-left"
+                  >
+                    All Loan Categories
                   </Link>
                 </li>
                 <li>
@@ -307,9 +323,9 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
             {/* Column 4: GET IN TOUCH (Matching Sylgrin "GET IN TOUCH" column) */}
             <div className="lg:col-span-3 space-y-4">
-              <h5 className="text-xs font-extrabold uppercase tracking-widest text-white">
+              <p className="text-xs font-extrabold uppercase tracking-widest text-white">
                 GET IN TOUCH
-              </h5>
+              </p>
               
               <div className="space-y-2.5 text-xs text-gray-300 font-mono">
                 <div>
@@ -327,15 +343,15 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
                 </p>
               </div>
 
-              {/* Start a Conversation Button matching Sylgrin */}
+              {/* Start a Conversation Button linking reliably from all pages */}
               <div className="pt-2">
-                <a
-                  href="#contact"
+                <Link
+                  href="/contact"
                   className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-gray-700 bg-white/5 hover:bg-emerald-500 hover:border-emerald-500 hover:text-black text-white text-xs font-bold transition-all"
                 >
                   <span>Start a Conversation</span>
                   <ArrowRight size={13} />
-                </a>
+                </Link>
               </div>
 
               {/* Social Media Row matching Sylgrin icons */}
@@ -455,7 +471,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
                 title="Google Pay"
               >
                 <div className="flex items-center gap-1.5">
-                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                     <path
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                       fill="#4285F4"
@@ -575,7 +591,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
                 className="h-10 px-4 rounded-xl bg-gradient-to-r from-[#072654] to-[#0c2340] border border-blue-500/40 shadow-sm flex items-center justify-center gap-2 hover:scale-105 transition-transform cursor-pointer ml-auto"
                 title="Secured by Razorpay Payment Gateway"
               >
-                <svg className="h-4 w-auto" viewBox="0 0 100 24" fill="none">
+                <svg className="h-4 w-auto" viewBox="0 0 100 24" fill="none" aria-hidden="true">
                   {/* Razorpay stylized angled R bolt */}
                   <path
                     d="M14.2 2L4 22h5.8l3.6-7.5h5.5l-2.4-5h-3.6l2.1-4.5H22L24.2 2H14.2z"

@@ -7,6 +7,18 @@
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
 
 [[redirects]]
+  from = "/terms-and-conditions"
+  to = "/terms"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/terms-and-conditions/"
+  to = "/terms"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/api/otp/send"
   to = "/.netlify/functions/otp-send"
   status = 200

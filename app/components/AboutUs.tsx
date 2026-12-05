@@ -78,9 +78,9 @@ export default function AboutUs({ onStartAuth }: AboutUsProps) {
                     Fair Lending • Zero Agent Kickbacks
                   </span>
                 </div>
-                <h4 className="text-base sm:text-lg font-bold leading-snug drop-shadow-sm text-white">
+                <p className="text-base sm:text-lg font-bold leading-snug drop-shadow-sm text-white">
                   Direct bank sanction links tailored to your CIBIL profile.
-                </h4>
+                </p>
               </div>
             </div>
 
@@ -110,7 +110,7 @@ export default function AboutUs({ onStartAuth }: AboutUsProps) {
                 <div className="w-12 h-12 rounded-xl bg-emerald-50/70 border border-emerald-200/75 text-emerald-600 group-hover:bg-emerald-100/80 flex items-center justify-center mb-4 group-hover:scale-105 transition-all shadow-2xs">
                   <ShieldCheck size={24} />
                 </div>
-                <h4 className="text-lg font-extrabold text-slate-950 mb-2">100% Scam &amp; Fraud Shield</h4>
+                <h3 className="text-lg font-extrabold text-slate-950 mb-2">100% Scam &amp; Fraud Shield</h3>
                 <p className="text-sm text-slate-700 leading-relaxed font-medium">
                   We strictly partner with RBI-licensed institutions. No Chinese lending apps, no illegal harassment agents, and zero extortion.
                 </p>
@@ -122,7 +122,7 @@ export default function AboutUs({ onStartAuth }: AboutUsProps) {
                 <div className="w-12 h-12 rounded-xl bg-sky-50/70 border border-sky-200/75 text-sky-600 group-hover:bg-sky-100/80 flex items-center justify-center mb-4 group-hover:scale-105 transition-all shadow-2xs">
                   <TrendingUp size={24} />
                 </div>
-                <h4 className="text-lg font-extrabold text-slate-950 mb-2">AI-Driven Match Rate</h4>
+                <h3 className="text-lg font-extrabold text-slate-950 mb-2">AI-Driven Match Rate</h3>
                 <p className="text-sm text-slate-700 leading-relaxed font-medium">
                   Our proprietary matching algorithm considers 18+ risk parameters to pair you with lenders with 90%+ approval probability.
                 </p>
@@ -134,7 +134,7 @@ export default function AboutUs({ onStartAuth }: AboutUsProps) {
                 <div className="w-12 h-12 rounded-xl bg-teal-50/70 border border-teal-200/75 text-teal-600 group-hover:bg-teal-100/80 flex items-center justify-center mb-4 group-hover:scale-105 transition-all shadow-2xs">
                   <Users size={24} />
                 </div>
-                <h4 className="text-lg font-extrabold text-slate-950 mb-2">2,00,000+ Borrowers Served</h4>
+                <h3 className="text-lg font-extrabold text-slate-950 mb-2">2,00,000+ Borrowers Served</h3>
                 <p className="text-sm text-slate-700 leading-relaxed font-medium">
                   Trusted by salaried professionals, MSME entrepreneurs, and gig freelancers across 450+ cities in India.
                 </p>
@@ -146,7 +146,7 @@ export default function AboutUs({ onStartAuth }: AboutUsProps) {
                 <div className="w-12 h-12 rounded-xl bg-amber-50/65 border border-amber-200/70 text-amber-600 group-hover:bg-amber-100/75 flex items-center justify-center mb-4 group-hover:scale-105 transition-all shadow-2xs">
                   <Award size={24} />
                 </div>
-                <h4 className="text-lg font-extrabold text-slate-950 mb-2">₹99 Transparent Fee</h4>
+                <h3 className="text-lg font-extrabold text-slate-950 mb-2">₹99 Transparent Fee</h3>
                 <p className="text-sm text-slate-700 leading-relaxed font-medium">
                   A simple one-time technology fee for running instant algorithmic risk checks. No recurring subscriptions or hidden markups.
                 </p>

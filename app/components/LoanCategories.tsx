@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, ShieldCheck, Sparkles, CheckCircle2, Briefcase, Building2, Zap, User } from "lucide-react";
@@ -199,6 +200,16 @@ export default function LoanCategories({ onSelectCategory }: LoanCategoriesProps
             );
           })}
         </StaggerGrid>
+
+        <div className="text-center mb-10">
+          <Link
+            href="/loan-categories"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#1a7a3c] hover:underline"
+          >
+            <span>Explore all 8 loan categories (Home, Gold, Education &amp; LAP included)</span>
+            <ArrowRight size={14} />
+          </Link>
+        </div>
 
         {/* Animated Bottom Trust CTA Banner */}
         <AnimatedCtaBanner

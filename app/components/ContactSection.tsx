@@ -176,9 +176,9 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                 <div className="w-16 h-16 rounded-full bg-green-600 text-white flex items-center justify-center mx-auto shadow-md">
                   <CheckCircle2 size={32} />
                 </div>
-                <h4 className="text-xl font-bold text-gray-900">
+                <h3 className="text-xl font-bold text-gray-900">
                   Message Sent Successfully!
-                </h4>
+                </h3>
                 <p className="text-sm text-gray-600 max-w-md mx-auto">
                   Thank you, <strong>{formData.fullName}</strong>. Your ticket #MYST-2026-
                   {Math.floor(1000 + Math.random() * 9000)} has been created. A loan officer will call you on <strong>{formData.mobile}</strong> shortly.
@@ -195,10 +195,11 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Full Name */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700">
+                    <label htmlFor="contact-full-name" className="text-xs font-bold text-gray-700">
                       Your Full Name <span className="text-red-500 font-bold ml-1">*</span>
                     </label>
                     <input
+                      id="contact-full-name"
                       type="text"
                       required
                       value={formData.fullName}
@@ -218,7 +219,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
 
                   {/* Mobile Number */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700">
+                    <label htmlFor="contact-mobile" className="text-xs font-bold text-gray-700">
                       Mobile Number (WhatsApp) <span className="text-red-500 font-bold ml-1">*</span>
                     </label>
                     <div className="flex">
@@ -226,6 +227,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                         +91
                       </span>
                       <input
+                        id="contact-mobile"
                         type="tel"
                         required
                         maxLength={10}
@@ -249,10 +251,11 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Email */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700">
+                    <label htmlFor="contact-email" className="text-xs font-bold text-gray-700">
                       Email Address <span className="text-red-500 font-bold ml-1">*</span>
                     </label>
                     <input
+                      id="contact-email"
                       type="email"
                       required
                       value={formData.email}
@@ -272,10 +275,11 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
 
                   {/* Loan Type */}
                   <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-gray-700">
+                    <label htmlFor="contact-loan-type" className="text-xs font-bold text-gray-700">
                       Required Loan Category <span className="text-red-500 font-bold ml-1">*</span>
                     </label>
                     <select
+                      id="contact-loan-type"
                       value={formData.loanType}
                       onChange={(e) => {
                         setFormData({ ...formData, loanType: e.target.value });
@@ -299,10 +303,11 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
 
                 {/* Amount */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700">
+                  <label htmlFor="contact-amount" className="text-xs font-bold text-gray-700">
                     Expected Loan Amount <span className="text-red-500 font-bold ml-1">*</span>
                   </label>
                   <input
+                    id="contact-amount"
                     type="text"
                     required
                     value={formData.amount}
@@ -323,10 +328,11 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
 
                 {/* Message */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-gray-700">
+                  <label htmlFor="contact-message" className="text-xs font-bold text-gray-700">
                     Your Message or Query <span className="text-red-500 font-bold ml-1">*</span>
                   </label>
                   <textarea
+                    id="contact-message"
                     rows={3}
                     required
                     value={formData.message}
@@ -376,7 +382,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                 <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold">
                   Direct Support Line
                 </span>
-                <h4 className="text-2xl font-black mt-1">Speak with Our Officers</h4>
+                <h3 className="text-2xl font-black mt-1">Speak with Our Officers</h3>
                 <p className="text-xs text-slate-400 mt-1">
                   Our loan support desk is available Monday through Saturday.
                 </p>
@@ -433,10 +439,10 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
 
             {/* Registered Address */}
             <div className="p-6 rounded-3xl bg-white border border-gray-200/80 shadow-md space-y-4">
-              <h4 className="text-base font-extrabold text-slate-950 flex items-center gap-2">
+              <h3 className="text-base font-extrabold text-slate-950 flex items-center gap-2">
                 <MapPin size={18} className="text-[#1a7a3c]" />
                 Registered Address
-              </h4>
+              </h3>
 
               <div className="space-y-3 text-xs text-slate-800 font-medium">
                 <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 leading-relaxed">

@@ -11,7 +11,8 @@ interface HeroProps {
 
 const slides = [
   {
-    title: "Personal Loans",
+    title: "Personal & Business Loans",
+    alt: "MYST Money personal and business loan matching across RBI-registered Indian banks",
     subtitle: "Starting @ 10.49% p.a. • Soft Bureau Check",
     image: "/images/banner-1.jpg",
     cta1: "Apply Now",
@@ -20,6 +21,7 @@ const slides = [
   },
   {
     title: "38+ RBI Lenders",
+    alt: "Compare 38+ RBI-registered Scheduled Commercial Banks and NBFCs on MYST Money",
     subtitle: "Direct Bank Sanctions • Zero Agent Spam",
     image: "/images/banner-2.jpg",
     cta1: "Check Eligibility",
@@ -28,6 +30,7 @@ const slides = [
   },
   {
     title: "Instant ₹99 Assessment",
+    alt: "Instant ₹99 digital loan assessment and bank eligibility check on MYST Money",
     subtitle: "Automated Bank Matching in 2 Minutes",
     image: "/images/banner-3.jpg",
     cta1: "Start Assessment",
@@ -86,7 +89,9 @@ export default function Hero({ onStartAuth }: HeroProps) {
             >
               <img
                 src={s.image}
-                alt={s.title}
+                alt={s.alt}
+                width={1376}
+                height={768}
                 loading="eager"
                 decoding="sync"
                 className="w-full h-full object-cover object-[50%_20%] sm:object-[50%_25%] absolute inset-0 select-none"

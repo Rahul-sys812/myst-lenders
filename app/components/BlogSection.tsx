@@ -5,75 +5,10 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, Clock, User, Calendar, BookOpen, X } from "lucide-react";
 import { SectionHeading, StaggerGrid, StaggerItem } from "./MotionPrimitives";
-
-interface BlogPost {
-  id: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  image: string;
-  readTime: string;
-  date: string;
-  author: string;
-  content: string[];
-}
+import { BLOG_POSTS, type BlogPost } from "../data/blogPosts";
 
 export default function BlogSection() {
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
-
-  const posts: BlogPost[] = [
-    {
-      id: "cibil-score-boost",
-      title: "How to Boost Your CIBIL Score Above 750 in 60 Days: Step-by-Step",
-      category: "Credit Health",
-      image: "/images/blog-cibil.jpg",
-      readTime: "5 min read",
-      date: "Oct 12, 2026",
-      author: "Vikram Malhotra, Credit Risk Specialist",
-      excerpt:
-        "Learn the exact algorithmic levers that influence your credit bureau score. Why credit utilization below 30% and zero hard inquiries fast-track bank loan approvals.",
-      content: [
-        "A CIBIL score above 750 unlocks preferential interest rates (saving up to 2.5% p.a.) and instantaneous loan sanctions across India's top Scheduled Commercial Banks.",
-        "Rule 1: Keep Credit Utilization Under 30%. If your total credit limit across cards is ₹1,00,000, never let statement balance exceed ₹30,000. Paying before statement generation keeps reported utilization ultra-low.",
-        "Rule 2: Stop Applying Randomly Across Banking Portals. Every rejected direct application triggers a 'Hard Inquiry' which docks 5 to 10 points off your score. Instead, use soft discovery platforms like MYST that verify eligibility with zero bureau penalties.",
-        "Rule 3: Maintain a Healthy Mix of Secured and Unsecured Debt. Having only credit cards makes your credit mix narrow. Adding an auto or consumer durable loan with on-time EMIs diversifies your repayment profile.",
-      ],
-    },
-    {
-      id: "rbi-digital-lending-norms",
-      title: "RBI Digital Lending Guidelines 2026: What Indian Borrowers Must Know",
-      category: "Regulatory Safety",
-      image: "/images/blog-rbi.jpg",
-      readTime: "7 min read",
-      date: "Oct 08, 2026",
-      author: "Sneha Rao, FinTech Legal Consultant",
-      excerpt:
-        "The Reserve Bank of India has introduced strict regulations curbing predatory lending apps, data harvesting, and unverified recovery tactics. Here is your legal shield.",
-      content: [
-        "In 2026, the Reserve Bank of India (RBI) reinforced stringent compliance standards for all Digital Lending Applications (DLAs) and Lending Service Providers (LSPs).",
-        "Direct Disbursement Mandate: Loan funds can only flow directly between the bank account of the borrower and the regulated entity (Bank/NBFC), without passing through third-party pool accounts or DSA wallets.",
-        "No Contact or Gallery Access: Lending apps are legally forbidden from accessing your phone contacts, private photo galleries, or biometric directories. If an app requests contact permissions to approve a loan, report it immediately to the RBI Sachet portal.",
-        "Key Fact Statement (KFS): Every regulated lender must provide a standardized KFS detailing the All-Inclusive APR (Annual Percentage Rate), penal charges, and cooling-off period before loan execution.",
-      ],
-    },
-    {
-      id: "smart-loan-interest-guide",
-      title: "Smart Loan Interest Comparison: How Choosing the Right Lender Saves ₹45,000",
-      category: "Borrowing Strategy",
-      image: "/images/blog-smart.jpg",
-      readTime: "6 min read",
-      date: "Sep 28, 2026",
-      author: "Arjun Mehta, Wealth & Debt Strategist",
-      excerpt:
-        "A difference of just 1.5% in personal loan interest rates compounds into tens of thousands of rupees. Discover how to evaluate reducing balance vs flat rates.",
-      content: [
-        "Most first-time borrowers get deceived by 'Flat Rate' quotes (e.g., 7% flat) which actually translate to an effective Reducing Balance rate of nearly 13.5% p.a.!",
-        "Understanding Reducing Balance: Always insist on knowing the Reducing Balance APR. In a reducing balance loan, interest is calculated only on the remaining principal balance after every EMI payment.",
-        "Evaluating Processing Fees and Prepayment Penalties: A lender offering 10.75% with a 3% processing fee might cost more than a lender at 11.25% with zero processing fee. Calculate the total cost of credit over your expected repayment horizon.",
-        "How MYST Bridges the Gap: Our assessment engine normalizes all offers into clear APR metrics so you compare true apples to apples without deceptive marketing jargon.",
-      ],
-    },
-  ];
 
   return (
     <section id="blog" className="py-20 lg:py-28 bg-white relative">
@@ -91,7 +26,7 @@ export default function BlogSection() {
 
         {/* 3 Blog Cards with Real Images, Clean Metadata Icons & Stagger Reveal */}
         <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-          {posts.map((post) => {
+          {BLOG_POSTS.map((post) => {
             return (
             <StaggerItem key={post.id}>
               <motion.article
@@ -174,8 +109,10 @@ export default function BlogSection() {
           <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
             
             <button
+              type="button"
+              aria-label="Close article"
               onClick={() => setSelectedPost(null)}
-              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/90 text-gray-700 hover:text-black flex items-center justify-center shadow-md hover:bg-white transition-all"
+              className="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-white/90 text-gray-700 hover:text-black flex items-center justify-center shadow-md hover:bg-white transition-all cursor-pointer"
             >
               <X size={20} />
             </button>
@@ -186,6 +123,7 @@ export default function BlogSection() {
                 src={selectedPost.image}
                 alt={selectedPost.title}
                 fill
+                sizes="(max-width: 768px) 100vw, 672px"
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/30 to-transparent" />

@@ -1,120 +1,90 @@
-"use client";
-
-import PageWrapper from "../components/PageWrapper";
-import SubpageHeader from "../components/SubpageHeader";
-import { ShieldCheck, Sparkles, Smartphone, UserCheck, CreditCard } from "lucide-react";
-import HowItWorks from "../components/HowItWorks";
-import { useAuth } from "../context/AuthContext";
+import type { Metadata } from "next";
+import HowItWorksClient from "./HowItWorksClient";
+import { JsonLd } from "../components/JsonLd";
 import {
-  SectionHeading,
-  StaggerGrid,
-  StaggerItem,
-  AnimatedCtaBanner,
-} from "../components/MotionPrimitives";
+  buildBreadcrumbSchema,
+  buildGraph,
+  buildPageMetadata,
+  buildWebPageSchema,
+  toAbsoluteUrl,
+} from "@/lib/seo";
+
+const PAGE_TITLE = "How It Works – 4-Step RBI Loan Matching Process";
+const PAGE_DESC =
+  "See how MYST Money matches your profile with 38+ RBI-registered banks in 4 paperless steps—OTP verification, risk profiling, flat ₹99 fee & direct links.";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: PAGE_TITLE,
+  description: PAGE_DESC,
+  path: "/how-it-works",
+  keywords: [
+    "how MYST Money works",
+    "online loan eligibility process India",
+    "soft credit check workflow",
+    "RBI bank matching steps",
+  ],
+  image: {
+    url: "/images/service-ai.jpg",
+    width: 1200,
+    height: 675,
+    alt: "Four-step digital loan eligibility and RBI lender matching process on MYST Money",
+  },
+});
 
 export default function HowItWorksPage() {
-  const { isLoggedIn, goToDashboard } = useAuth();
-  const detailedStages = [
+  const schema = buildGraph([
+    buildWebPageSchema({
+      type: "WebPage",
+      path: "/how-it-works",
+      name: PAGE_TITLE,
+      description: PAGE_DESC,
+    }),
     {
-      num: "01",
-      title: "Mobile Verification",
-      desc: "Enter your WhatsApp/mobile number to receive a secure 6-digit OTP. We create an isolated encrypted profile session protected by DPDPA 2023 regulations.",
-      icon: Smartphone,
-      badgeBg: "bg-slate-900",
-      cardStyle: "bg-white border-slate-200/90 hover:border-slate-300",
+      "@type": "HowTo",
+      name: "How to Find Pre-Qualified RBI-Registered Loan Lenders on MYST Money",
+      description:
+        "Complete your profile assessment in four digital steps to unlock matching RBI-registered Scheduled Commercial Banks and NBFCs.",
+      step: [
+        {
+          "@type": "HowToStep",
+          position: 1,
+          name: "Mobile Verification",
+          text: "Enter your phone or email details and verify with a secure 6-digit OTP to create an encrypted session.",
+          url: toAbsoluteUrl("/how-it-works"),
+        },
+        {
+          "@type": "HowToStep",
+          position: 2,
+          name: "Risk Profiling",
+          text: "Share employment type, net monthly income, and pin code so MYST evaluates your debt-to-income ratio and credit profile.",
+          url: toAbsoluteUrl("/how-it-works"),
+        },
+        {
+          "@type": "HowToStep",
+          position: 3,
+          name: "₹99 Tech Fee",
+          text: "Pay the one-time ₹99 technology assessment fee via UPI, Cards, or NetBanking without hidden brokerage commissions.",
+          url: toAbsoluteUrl("/how-it-works"),
+        },
+        {
+          "@type": "HowToStep",
+          position: 4,
+          name: "Direct Application",
+          text: "Access your personalized dashboard of matched RBI-registered banks and NBFCs and apply through official lender portals.",
+          url: toAbsoluteUrl("/lenders"),
+        },
+      ],
     },
-    {
-      num: "02",
-      title: "Risk Profiling",
-      desc: "Share basic employment, net monthly income, and pin code details. Our AI models evaluate debt-to-income (FOIR) ratios and industry credit risk.",
-      icon: UserCheck,
-      badgeBg: "bg-slate-900",
-      cardStyle: "bg-white border-slate-200/90 hover:border-slate-300",
-    },
-    {
-      num: "03",
-      title: "₹99 Tech Fee",
-      desc: "Pay a flat one-time technology assessment fee via UPI, Cards, or Net Banking. We never charge 2% to 3% loan cuts or monthly hidden charges.",
-      icon: CreditCard,
-      badgeBg: "bg-slate-900",
-      cardStyle: "bg-white border-slate-200/90 hover:border-slate-300",
-    },
-    {
-      num: "04",
-      title: "Direct Application",
-      desc: "Access your personalized dashboard with 38+ RBI-registered lenders ranked by approval probability. Click direct official bank links to disburse funds.",
-      icon: Sparkles,
-      badgeBg: "bg-slate-900",
-      cardStyle: "bg-white border-slate-200/90 hover:border-slate-300",
-    },
-  ];
+    buildBreadcrumbSchema([
+      { name: "Home", path: "/" },
+      { name: "How It Works", path: "/how-it-works" },
+    ]),
+  ]);
 
   return (
-    <PageWrapper>
-      <SubpageHeader
-        title="How It Works"
-        subtitle="A completely paperless, 4-step digital journey from profile assessment to direct bank disbursal."
-        tag="STEP-BY-STEP LENDER DISCOVERY ROADMAP"
-        breadcrumbs={[
-          { label: "Home", href: "/" },
-          { label: "How It Works" },
-        ]}
-      />
-
-      {/* Main Roadmap Component */}
-      <HowItWorks />
-
-      {/* Detailed Technical Stages */}
-      <section className="py-20 bg-white border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          
-          <SectionHeading
-            eyebrow="Transparent Process Breakdown"
-            eyebrowIcon={<Sparkles size={14} />}
-            accent="emerald"
-            titlePrefix="What Happens "
-            titleHighlight="Behind the Scenes"
-            subtitle="How our proprietary algorithms pair you with lenders with 90%+ approval odds in under 3 minutes."
-            className="mb-0"
-          />
-
-          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {detailedStages.map((stage) => {
-              const Icon = stage.icon;
-              return (
-                <StaggerItem key={stage.num}>
-                  <div className={`h-full p-6 rounded-2xl border transition-all hover:shadow-xl hover:-translate-y-1 space-y-4 ${stage.cardStyle}`}>
-                    <div className="flex items-center justify-between">
-                      <div className={`w-12 h-12 rounded-xl ${stage.badgeBg} text-white flex items-center justify-center font-black text-lg shadow-md font-mono`}>
-                        {stage.num}
-                      </div>
-                      <Icon size={22} className="text-slate-600" />
-                    </div>
-                    <h3 className="text-lg font-extrabold text-gray-900">{stage.title}</h3>
-                    <p className="text-xs sm:text-sm text-gray-700 leading-relaxed font-medium">
-                      {stage.desc}
-                    </p>
-                  </div>
-                </StaggerItem>
-              );
-            })}
-          </StaggerGrid>
-
-          {/* Animated Soft Inquiry Guarantee CTA */}
-          <AnimatedCtaBanner
-            eyebrow="Soft Bureau Protection"
-            title="Zero Impact on Your CIBIL Score Guaranteed"
-            description="MYST runs an encrypted soft diagnostic. Multiple bank applications won't penalize your credit history."
-            buttonLabel={isLoggedIn ? "View My Dashboard" : "Start Discovery Now"}
-            onClick={isLoggedIn ? goToDashboard : undefined}
-            href={isLoggedIn ? undefined : "/#home"}
-            icon={<ShieldCheck size={24} />}
-            variant="dark"
-            accent="emerald"
-          />
-
-        </div>
-      </section>
-    </PageWrapper>
+    <>
+      <JsonLd data={schema} />
+      <HowItWorksClient />
+    </>
   );
 }
