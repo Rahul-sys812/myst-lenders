@@ -106,7 +106,7 @@ export default function StatsBanner() {
         className="max-w-6xl mx-auto"
       >
         {/* Main Floating Executive Card with Modern Tech Net Jali Background */}
-        <div className="relative bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-[0_16px_48px_-12px_rgba(15,23,42,0.12),0_2px_8px_rgba(15,23,42,0.04)] p-3 sm:p-5 lg:p-6 overflow-hidden">
+        <div className="relative bg-white rounded-lg sm:rounded-xl border border-slate-200/90 shadow-[0_16px_48px_-12px_rgba(15,23,42,0.12),0_2px_8px_rgba(15,23,42,0.04)] p-3 sm:p-5 lg:p-6 overflow-hidden">
           
           {/* Net Jali (High-Precision Tech Mesh / Grid Wireframe Pattern) */}
           <div className="absolute inset-0 z-0 select-none pointer-events-none bg-gradient-to-b from-slate-50/70 via-white to-slate-50/50">
@@ -146,13 +146,13 @@ export default function StatsBanner() {
                 key={idx}
                 whileHover={{ y: -2 }}
                 transition={{ duration: 0.2 }}
-                className={`flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 lg:px-5 rounded-xl transition-colors duration-200 hover:bg-white/90 group ${
+                className={`flex items-center gap-2.5 sm:gap-3.5 p-2 sm:p-3 lg:px-5 rounded-lg transition-colors duration-200 hover:bg-white/90 group ${
                   idx > 0 ? "lg:pl-5" : ""
                 }`}
               >
                 {/* Colorful Icon Container */}
                 <div
-                  className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl border flex items-center justify-center flex-shrink-0 group-hover:scale-105 group-hover:text-white transition-all duration-300 shadow-xs ${stat.iconBox}`}
+                  className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg border flex items-center justify-center flex-shrink-0 group-hover:scale-105 group-hover:text-white transition-all duration-300 shadow-xs ${stat.iconBox}`}
                 >
                   {stat.icon}
                 </div>

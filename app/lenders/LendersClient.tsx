@@ -21,6 +21,7 @@ import {
   HelpCircle,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { getNextUnlockStep, hasVerifiedPayment, isOtpVerified, isProfileComplete } from "@/lib/accessControl";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 import { motion } from "framer-motion";
 import AuthModal from "../components/AuthModal";
@@ -32,6 +33,8 @@ import { AnimatedCtaBanner, ScrollReveal } from "../components/MotionPrimitives"
 export default function LendersClient() {
   const {
     userProfile,
+    hasOtpSession,
+    isProfileCompleted,
     isLoggedIn,
     loginSuccess,
     completeProfile,
@@ -76,29 +79,42 @@ export default function LendersClient() {
   const [evaluationRunId, setEvaluationRunId] = useState(0);
   const initialEmail = "";
 
-  const isUnlocked = Boolean(isLoggedIn && userProfile.hasPaidAssessment);
+  const isUnlocked = Boolean(isLoggedIn);
 
   const handleStartUnlock = () => {
-    if (!isLoggedIn) {
+    const nextStep = getNextUnlockStep(userProfile);
+    if (nextStep === "unlocked") {
+      goToDashboard();
+      return;
+    }
+    if (nextStep === "auth") {
       setIsAuthOpen(true);
       return;
     }
-    if (!userProfile.hasPaidAssessment) {
-      if (!userProfile.panNumber) {
-        setIsProfileOpen(true);
-      } else {
-        setEvaluateOnPaymentOpen(false);
-        setIsPaymentOpen(true);
-      }
+    if (nextStep === "profile") {
+      setIsProfileOpen(true);
       return;
     }
-    goToDashboard();
+    setEvaluateOnPaymentOpen(false);
+    setIsPaymentOpen(true);
   };
 
   const handleAuthSuccess = (verifiedEmail: string) => {
     loginSuccess(verifiedEmail);
     setIsAuthOpen(false);
-    if (!userProfile.hasPaidAssessment) {
+    const updatedProfile: Partial<UserProfile> = {
+      ...userProfile,
+      email: (verifiedEmail || "").trim().toLowerCase(),
+      isVerified: true,
+    };
+    const nextStep = getNextUnlockStep(updatedProfile);
+    if (nextStep === "unlocked") {
+      goToDashboard();
+    } else if (nextStep === "payment") {
+      setEvaluateOnPaymentOpen(true);
+      setEvaluationRunId((prev) => prev + 1);
+      setIsPaymentOpen(true);
+    } else {
       setIsProfileOpen(true);
     }
   };
@@ -106,13 +122,33 @@ export default function LendersClient() {
   const handleProfileComplete = (updatedDetails: Partial<UserProfile>) => {
     completeProfile(updatedDetails);
     setIsProfileOpen(false);
+    const nextProfile: Partial<UserProfile> = { ...userProfile, ...updatedDetails };
+    if (!isOtpVerified(nextProfile)) {
+      setIsAuthOpen(true);
+      return;
+    }
+    if (!isProfileComplete(nextProfile)) {
+      setIsProfileOpen(true);
+      return;
+    }
+    if (hasVerifiedPayment(nextProfile)) {
+      goToDashboard();
+      return;
+    }
     setEvaluateOnPaymentOpen(true);
     setEvaluationRunId((prev) => prev + 1);
     setIsPaymentOpen(true);
   };
 
-  const handlePaymentSuccess = ({ paymentId }: { paymentId: string; amount: number }) => {
-    completePayment(paymentId);
+  const handlePaymentSuccess = ({
+    paymentId,
+    orderId,
+  }: {
+    paymentId: string;
+    orderId?: string;
+    amount: number;
+  }) => {
+    completePayment(paymentId, orderId);
     setIsPaymentOpen(false);
   };
 
@@ -161,7 +197,7 @@ export default function LendersClient() {
       viewport={{ once: true, amount: 0.04 }}
       transition={{ duration: 0.4, delay: Math.min(idx % 6, 5) * 0.05 }}
       whileHover={{ y: isUnlocked ? -5 : -2 }}
-      className={`p-6 rounded-3xl bg-white border transition-shadow duration-300 flex flex-col justify-between space-y-5 group ${
+      className={`p-6 rounded-xl bg-white border transition-shadow duration-300 flex flex-col justify-between space-y-5 group ${
         isUnlocked
           ? "border-slate-200/90 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-xl hover:border-emerald-300"
           : "border-slate-200/80 shadow-[0_2px_12px_rgba(0,0,0,0.04)] hover:border-slate-300"
@@ -170,7 +206,7 @@ export default function LendersClient() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-gray-200 p-1.5 flex items-center justify-center shadow-xs overflow-hidden flex-shrink-0 relative">
+            <div className="w-12 h-12 rounded-lg bg-white border border-gray-200 p-1.5 flex items-center justify-center shadow-xs overflow-hidden flex-shrink-0 relative">
               {lender.logo ? (
                 <img
                   src={lender.logo}
@@ -188,7 +224,7 @@ export default function LendersClient() {
               ) : null}
               <div
                 style={{ display: lender.logo ? "none" : "flex" }}
-                className="w-full h-full rounded-xl bg-[#031109] text-emerald-400 font-black text-sm items-center justify-center font-mono"
+                className="w-full h-full rounded-lg bg-[#031109] text-emerald-400 font-black text-sm items-center justify-center font-mono"
               >
                 {lender.name.substring(0, 2).toUpperCase()}
               </div>
@@ -208,7 +244,7 @@ export default function LendersClient() {
           </span>
         </div>
 
-        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 grid grid-cols-2 gap-3 font-mono text-xs relative overflow-hidden">
+        <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-100 grid grid-cols-2 gap-3 font-mono text-xs relative overflow-hidden">
           {isUnlocked ? (
             <>
               <div>
@@ -291,7 +327,7 @@ export default function LendersClient() {
             href={lender.applyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#1a7a3c] to-[#156330] hover:from-[#156330] hover:to-[#0f4a24] text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-[#1a7a3c] to-[#156330] hover:from-[#156330] hover:to-[#0f4a24] text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm hover:shadow-md cursor-pointer"
           >
             <span>Apply on Bank Portal</span>
             <ExternalLink size={13} />
@@ -300,7 +336,7 @@ export default function LendersClient() {
           <button
             type="button"
             onClick={handleStartUnlock}
-            className="w-full py-2.5 px-4 rounded-xl bg-slate-50 hover:bg-emerald-50 text-slate-900 hover:text-[#1a7a3c] font-bold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200 hover:border-emerald-300 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-lg bg-slate-50 hover:bg-emerald-50 text-slate-900 hover:text-[#1a7a3c] font-bold text-xs transition-all flex items-center justify-center gap-1.5 border border-slate-200 hover:border-emerald-300 cursor-pointer"
           >
             <Lock size={12} className="text-[#1a7a3c]" />
             <span>Unlock Rates &amp; Offers (₹99)</span>
@@ -336,9 +372,9 @@ export default function LendersClient() {
               accent="emerald"
             />
           ) : (
-            <ScrollReveal className="p-6 rounded-3xl bg-slate-50 border border-slate-200 text-slate-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <ScrollReveal className="p-6 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
+                <div className="w-10 h-10 rounded-lg bg-slate-900 text-white flex items-center justify-center flex-shrink-0 shadow-sm">
                   <Unlock size={20} />
                 </div>
                 <div>
@@ -352,7 +388,7 @@ export default function LendersClient() {
               </div>
               <button
                 onClick={goToDashboard}
-                className="btn-shine px-5 py-2.5 rounded-xl bg-[#1a7a3c] text-white text-xs font-bold shadow-sm hover:bg-[#156330] flex-shrink-0 flex items-center gap-1.5"
+                className="btn-shine px-5 py-2.5 rounded-lg bg-[#1a7a3c] text-white text-xs font-bold shadow-sm hover:bg-[#156330] flex-shrink-0 flex items-center gap-1.5"
               >
                 <span>My Dashboard</span>
                 <ArrowRight size={14} />
@@ -361,7 +397,7 @@ export default function LendersClient() {
           )}
 
           {/* Search & 3-Category Filter Bar */}
-          <div className="p-6 rounded-3xl bg-white border border-gray-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="p-6 rounded-xl bg-white border border-gray-200/90 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="relative w-full md:w-96">
               <label htmlFor="lender-directory-search" className="sr-only">
                 Search RBI-registered banks or NBFCs
@@ -373,7 +409,7 @@ export default function LendersClient() {
                 placeholder="Search by bank name or loan type..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-gray-50 border border-gray-200 text-sm outline-none focus:border-[#1a7a3c] focus:bg-white transition-all font-medium"
+                className="w-full pl-11 pr-4 py-3 rounded-lg bg-gray-50 border border-gray-200 text-sm outline-none focus:border-[#1a7a3c] focus:bg-white transition-all font-medium"
               />
             </div>
 
@@ -387,7 +423,7 @@ export default function LendersClient() {
                 <button
                   key={pill.id}
                   onClick={() => setFilterCategory(pill.id as "all" | LenderCategory)}
-                  className={`px-4 py-2.5 rounded-xl font-bold transition-all cursor-pointer ${
+                  className={`px-4 py-2.5 rounded-lg font-bold transition-all cursor-pointer ${
                     filterCategory === pill.id
                       ? "bg-[#1a7a3c] text-white shadow-sm"
                       : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -400,7 +436,7 @@ export default function LendersClient() {
           </div>
 
           {sectionsToRender.length === 0 ? (
-            <div className="p-10 rounded-3xl bg-white border border-gray-200 text-center text-sm text-gray-500">
+            <div className="p-10 rounded-xl bg-white border border-gray-200 text-center text-sm text-gray-500">
               No matching lenders found for your current search filter.
             </div>
           ) : (
@@ -460,7 +496,7 @@ export default function LendersClient() {
                 return (
                   <div
                     key={faq.q}
-                    className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+                    className="rounded-lg border border-slate-200 bg-white overflow-hidden"
                   >
                     <button
                       type="button"
@@ -499,15 +535,16 @@ export default function LendersClient() {
       />
 
       <ProfileModal
-        isOpen={isProfileOpen}
+        isOpen={isProfileOpen && hasOtpSession}
         onClose={() => setIsProfileOpen(false)}
         email={userProfile.email || initialEmail}
         mobile={userProfile.mobile || ""}
+        initialProfile={userProfile}
         onComplete={handleProfileComplete}
       />
 
       <PaymentModal
-        isOpen={isPaymentOpen}
+        isOpen={isPaymentOpen && hasOtpSession && isProfileCompleted}
         onClose={() => setIsPaymentOpen(false)}
         userProfile={userProfile}
         evaluateProfile={evaluateOnPaymentOpen}

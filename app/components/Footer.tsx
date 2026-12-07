@@ -33,7 +33,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
           
           {/* Pillar 1: RBI Registered Lenders Only */}
           <div className="flex items-center gap-4 text-left group">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-green-200 text-[#1a7a3c] flex items-center justify-center flex-shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 rounded-lg bg-white border border-green-200 text-[#1a7a3c] flex items-center justify-center flex-shrink-0 shadow-xs group-hover:scale-105 transition-transform">
               <FaBuildingColumns size={24} />
             </div>
             <div>
@@ -48,7 +48,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
           {/* Pillar 2: Your Data, Your Control */}
           <div className="flex items-center gap-4 text-left group">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-green-200 text-[#1a7a3c] flex items-center justify-center flex-shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 rounded-lg bg-white border border-green-200 text-[#1a7a3c] flex items-center justify-center flex-shrink-0 shadow-xs group-hover:scale-105 transition-transform">
               <FaShieldHalved size={24} />
             </div>
             <div>
@@ -63,7 +63,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
           {/* Pillar 3: Transparent & Reliable */}
           <div className="flex items-center gap-4 text-left group">
-            <div className="w-12 h-12 rounded-2xl bg-white border border-green-200 text-[#1a7a3c] flex items-center justify-center flex-shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 rounded-lg bg-white border border-green-200 text-[#1a7a3c] flex items-center justify-center flex-shrink-0 shadow-xs group-hover:scale-105 transition-transform">
               <FaCircleCheck size={24} />
             </div>
             <div>
@@ -132,7 +132,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
                   className="inline-flex items-center group cursor-pointer"
                   title="MYST Money - Back to Home"
                 >
-                  <div className="bg-white px-3.5 py-2 rounded-2xl shadow-lg border border-white/20 transition-all duration-300 group-hover:scale-105 group-hover:shadow-emerald-500/25">
+                  <div className="bg-white px-3.5 py-2 rounded-lg shadow-lg border border-white/20 transition-all duration-300 group-hover:scale-105 group-hover:shadow-emerald-500/25">
                     <Image
                       src="/logo-2.png"
                       alt="MYST Money"
@@ -456,7 +456,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
               
               {/* 1. UPI */}
               <div
-                className="h-10 px-3.5 rounded-xl bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-3.5 rounded-lg bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="Unified Payments Interface (UPI)"
               >
                 <div className="flex items-center gap-1">
@@ -467,7 +467,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 2. Google Pay */}
               <div
-                className="h-10 px-3.5 rounded-xl bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-3.5 rounded-lg bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="Google Pay"
               >
                 <div className="flex items-center gap-1.5">
@@ -495,7 +495,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 3. PhonePe */}
               <div
-                className="h-10 px-3.5 rounded-xl bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-3.5 rounded-lg bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="PhonePe"
               >
                 <div className="flex items-center gap-1.5">
@@ -508,7 +508,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 4. Paytm */}
               <div
-                className="h-10 px-3.5 rounded-xl bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-3.5 rounded-lg bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="Paytm"
               >
                 <div className="flex items-center text-xs font-black">
@@ -519,7 +519,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 5. BHIM UPI */}
               <div
-                className="h-10 px-3.5 rounded-xl bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-3.5 rounded-lg bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="BHIM UPI"
               >
                 <div className="flex items-center gap-1">
@@ -530,7 +530,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 6. VISA */}
               <div
-                className="h-10 px-4 rounded-xl bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-4 rounded-lg bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="Visa Cards"
               >
                 <span className="font-black text-[#1a1f71] text-base tracking-wider italic font-sans leading-none">
@@ -540,7 +540,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 7. Mastercard */}
               <div
-                className="h-10 px-3.5 rounded-xl bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-3.5 rounded-lg bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="Mastercard"
               >
                 <div className="flex items-center gap-1.5">
@@ -556,7 +556,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 8. RuPay */}
               <div
-                className="h-10 px-3.5 rounded-xl bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-3.5 rounded-lg bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="RuPay Debit & Credit Cards"
               >
                 <div className="flex items-center gap-0.5">
@@ -567,7 +567,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 9. American Express (Amex) */}
               <div
-                className="h-10 px-3 rounded-xl bg-[#006fcf] border border-blue-400/40 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-3 rounded-lg bg-[#006fcf] border border-blue-400/40 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="American Express"
               >
                 <span className="font-black text-white text-[11px] tracking-widest font-mono">
@@ -577,7 +577,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 10. Net Banking */}
               <div
-                className="h-10 px-3.5 rounded-xl bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
+                className="h-10 px-3.5 rounded-lg bg-white border border-gray-200/90 shadow-sm flex items-center justify-center hover:scale-105 transition-transform cursor-pointer"
                 title="NetBanking across 50+ Indian Banks (SBI, HDFC, ICICI, Axis, Kotak)"
               >
                 <div className="flex items-center gap-1.5 text-gray-800">
@@ -588,7 +588,7 @@ export default function Footer({ onOpenLegal, onOpenContact, onOpenCategory }: F
 
               {/* 11. Razorpay Official Secured Badge */}
               <div
-                className="h-10 px-4 rounded-xl bg-gradient-to-r from-[#072654] to-[#0c2340] border border-blue-500/40 shadow-sm flex items-center justify-center gap-2 hover:scale-105 transition-transform cursor-pointer ml-auto"
+                className="h-10 px-4 rounded-lg bg-gradient-to-r from-[#072654] to-[#0c2340] border border-blue-500/40 shadow-sm flex items-center justify-center gap-2 hover:scale-105 transition-transform cursor-pointer ml-auto"
                 title="Secured by Razorpay Payment Gateway"
               >
                 <svg className="h-4 w-auto" viewBox="0 0 100 24" fill="none" aria-hidden="true">

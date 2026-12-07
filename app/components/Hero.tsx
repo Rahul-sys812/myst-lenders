@@ -76,7 +76,7 @@ export default function Hero({ onStartAuth }: HeroProps) {
         id="home"
         onMouseEnter={() => setIsPaused(true)}
         onMouseLeave={() => setIsPaused(false)}
-        className="relative w-full max-w-[1600px] h-[480px] sm:h-[540px] lg:h-[580px] overflow-hidden sm:rounded-2xl shadow-xl border border-gray-200/90 bg-gray-950 flex flex-col justify-between"
+        className="relative w-full max-w-[1600px] h-[480px] sm:h-[540px] lg:h-[580px] overflow-hidden sm:rounded-lg shadow-xl border border-gray-200/90 bg-gray-950 flex flex-col justify-between"
       >
         {/* Full-bleed background banners with smooth crossfade */}
         <div className="absolute inset-0 z-0">

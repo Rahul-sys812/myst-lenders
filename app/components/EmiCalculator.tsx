@@ -82,7 +82,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
         />
 
         {/* Calculator Card with Framer Motion Reveal & Floating Depth Shadow */}
-        <ScrollReveal className="rounded-3xl bg-white border border-slate-200/90 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.08)] p-6 sm:p-10 lg:p-12">
+        <ScrollReveal className="rounded-xl bg-white border border-slate-200/90 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.08)] p-6 sm:p-10 lg:p-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
             {/* Left: Sliders */}
@@ -114,7 +114,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
                   <label htmlFor="emi-loan-amount" className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                     Loan Amount Required
                   </label>
-                  <span className="text-xl sm:text-2xl font-black text-slate-950 font-mono bg-gray-50 px-4 py-1 rounded-xl border border-gray-200">
+                  <span className="text-xl sm:text-2xl font-black text-slate-950 font-mono bg-gray-50 px-4 py-1 rounded-lg border border-gray-200">
                     ₹{loanAmount.toLocaleString("en-IN")}
                   </span>
                 </div>
@@ -140,7 +140,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
                   <label htmlFor="emi-interest-rate" className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                     Interest Rate (% p.a.)
                   </label>
-                  <span className="text-xl sm:text-2xl font-black text-[#1a7a3c] font-mono bg-gray-50 px-4 py-1 rounded-xl border border-gray-200">
+                  <span className="text-xl sm:text-2xl font-black text-[#1a7a3c] font-mono bg-gray-50 px-4 py-1 rounded-lg border border-gray-200">
                     {interestRate}%
                   </span>
                 </div>
@@ -166,7 +166,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
                   <label htmlFor="emi-tenure-years" className="text-xs font-bold text-slate-800 uppercase tracking-wider">
                     Repayment Tenure
                   </label>
-                  <span className="text-xl sm:text-2xl font-black text-slate-950 font-mono bg-gray-50 px-4 py-1 rounded-xl border border-gray-200">
+                  <span className="text-xl sm:text-2xl font-black text-slate-950 font-mono bg-gray-50 px-4 py-1 rounded-lg border border-gray-200">
                     {tenureYears} Yr ({tenureYears * 12} Mos)
                   </span>
                 </div>
@@ -189,7 +189,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
             </div>
 
             {/* Right: Result Card */}
-            <div className="lg:col-span-5 bg-gray-50 p-6 sm:p-8 rounded-2xl border border-gray-200 shadow-sm space-y-6">
+            <div className="lg:col-span-5 bg-gray-50 p-6 sm:p-8 rounded-lg border border-gray-200 shadow-sm space-y-6">
 
               <div className="text-center space-y-1 pb-4 border-b border-gray-200">
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-widest block">
@@ -241,7 +241,7 @@ export default function EmiCalculator({ onApply }: EmiCalculatorProps) {
                 onClick={handleApply}
                 whileHover={{ scale: 1.02, y: -1 }}
                 whileTap={{ scale: 0.98 }}
-                className="btn-shine group relative w-full py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all flex items-center justify-center gap-2 cursor-pointer overflow-hidden"
+                className="btn-shine group relative w-full py-4 rounded-lg font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all flex items-center justify-center gap-2 cursor-pointer overflow-hidden"
               >
                 <span className="relative z-10 font-bold">Find Lenders for ₹{loanAmount.toLocaleString("en-IN")}</span>
                 <ArrowRight size={16} className="relative z-10 transition-transform duration-200 group-hover:translate-x-1" />

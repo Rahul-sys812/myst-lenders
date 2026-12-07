@@ -3,10 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
-import { ArrowRight, ShieldCheck, Sparkles, CheckCircle2, Briefcase, Building2, Zap, User } from "lucide-react";
+import { ArrowRight, ShieldCheck, Sparkles, Briefcase, Building2, Zap, User } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import {
-  ACCENT_THEMES,
   AccentColor,
   SectionHeading,
   StaggerGrid,
@@ -110,90 +109,54 @@ export default function LoanCategories({ onSelectCategory }: LoanCategoriesProps
           subtitle="Whether you receive a monthly paycheck or run your own enterprise, we match your unique profile with the best RBI-approved institutions."
         />
 
-        {/* 4 Cards with Real Images, Vibrant Color Badges & Stagger Animation */}
+        {/* 4 Clean Full-Image Cards with Concise Titles & Hover Detail Reveal */}
         <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           {categories.map((cat) => {
-            const theme = ACCENT_THEMES[cat.accent];
-            const CatIcon = cat.icon;
             return (
               <StaggerItem key={cat.id}>
                 <motion.div
                   whileHover={{ y: -6 }}
                   transition={{ type: "spring", stiffness: 300, damping: 24 }}
-                  className={`h-full rounded-3xl bg-white border border-slate-200/90 ${theme.cardHoverBorder} shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-2xl transition-shadow duration-300 flex flex-col overflow-hidden group`}
+                  className="h-full rounded-xl bg-white border border-slate-200/90 hover:border-emerald-300 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-2xl transition-shadow duration-300 flex flex-col overflow-hidden group"
                 >
-                  {/* Card Image */}
-                  <div className="relative h-48 w-full bg-gray-100 overflow-hidden">
+                  {/* Full-Frame Unbadged 3:2 Image with Hover-Only Preview */}
+                  <div className="relative aspect-[3/2] w-full bg-slate-100 overflow-hidden">
                     <Image
                       src={cat.image}
                       alt={cat.title}
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 25vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-                    
-                    {/* Colored Badge */}
-                    <div className="absolute top-3.5 left-3.5">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md ${theme.iconText} border border-white text-xs font-extrabold shadow-sm`}
-                      >
-                        <CatIcon size={12} />
-                        <span>{cat.badge}</span>
-                      </span>
-                    </div>
-
-                    {/* Subtitle bottom banner */}
-                    <div className="absolute bottom-3 left-3.5 right-3.5 text-left">
-                      <span className="text-[11px] font-semibold text-white/95 drop-shadow-sm">
-                        {cat.subtitle}
-                      </span>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4 text-left">
+                      <p className="text-[11px] font-bold text-emerald-300 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                        {cat.maxAmount} • {cat.interest}
+                      </p>
+                      <p className="text-xs text-white/95 font-medium line-clamp-2 mt-0.5 translate-y-2 group-hover:translate-y-0 transition-transform duration-300 delay-75">
+                        {cat.features[0]} • {cat.features[1]}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Card Content */}
-                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                    
-                    <div className="space-y-3">
-                      <h3 className="text-xl font-extrabold text-slate-950 transition-colors">
+                  {/* Minimal Card Content */}
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3">
+                    <div className="space-y-1 text-left">
+                      <h3 className="text-lg font-extrabold text-slate-950 group-hover:text-[#1a7a3c] transition-colors">
                         {cat.title}
                       </h3>
-
-                      {/* Highlights Bar */}
-                      <div className="p-3 rounded-xl border border-slate-200/80 bg-slate-50/80 space-y-1 text-left">
-                        <div className="flex justify-between items-center text-xs">
-                          <span className="text-slate-600 font-medium">Loan Limit:</span>
-                          <span className="font-extrabold text-slate-950">{cat.maxAmount}</span>
-                        </div>
-                        <div className="flex justify-between items-center text-xs">
-                          <span className="text-slate-600 font-medium">Interest:</span>
-                          <span className="font-extrabold text-slate-950">{cat.interest}</span>
-                        </div>
-                      </div>
-
-                      {/* Bullet features */}
-                      <div className="space-y-1.5 pt-1 text-left">
-                        {cat.features.map((feat, fIdx) => (
-                          <div key={fIdx} className="flex items-center gap-2 text-xs text-slate-700 font-medium">
-                            <CheckCircle2 size={14} className={`${theme.iconText} flex-shrink-0`} />
-                            <span>{feat}</span>
-                          </div>
-                        ))}
-                      </div>
+                      <p className="text-xs text-slate-600 font-medium line-clamp-1">
+                        {cat.subtitle}
+                      </p>
                     </div>
 
-                    {/* Explore / Apply Button */}
-                    <div className="pt-2">
-                      <button
-                        type="button"
-                        onClick={() => onSelectCategory(cat.id)}
-                        className={`w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-gray-50 text-gray-800 hover:text-white border border-gray-200 hover:border-transparent group-hover:border-transparent group-hover:text-white transition-all duration-200 flex items-center justify-center gap-1.5 shadow-xs cursor-pointer ${cat.buttonHover}`}
-                      >
-                        <span>Check Eligibility</span>
-                        <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
-                      </button>
-                    </div>
-
+                    <button
+                      type="button"
+                      onClick={() => onSelectCategory(cat.id)}
+                      className={`w-full py-2.5 px-4 rounded-lg font-bold text-xs bg-gray-50 text-gray-800 hover:text-white border border-gray-200 hover:border-transparent group-hover:border-transparent group-hover:text-white transition-all duration-200 flex items-center justify-center gap-1.5 shadow-xs cursor-pointer ${cat.buttonHover}`}
+                    >
+                      <span>Check Eligibility</span>
+                      <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+                    </button>
                   </div>
                 </motion.div>
               </StaggerItem>

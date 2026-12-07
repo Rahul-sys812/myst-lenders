@@ -41,7 +41,7 @@ export default function FaqClient() {
               return (
                 <div
                   key={faq.q}
-                  className={`rounded-2xl border overflow-hidden transition-all bg-white shadow-xs hover:shadow-md ${
+                  className={`rounded-lg border overflow-hidden transition-all bg-white shadow-xs hover:shadow-md ${
                     isOpen ? "border-slate-300 shadow-md" : "border-gray-200/90"
                   }`}
                 >
@@ -53,7 +53,7 @@ export default function FaqClient() {
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
                       <span
-                        className={`w-8 h-8 rounded-xl border font-mono text-xs font-black flex items-center justify-center flex-shrink-0 transition-colors ${badgeStyle}`}
+                        className={`w-8 h-8 rounded-lg border font-mono text-xs font-black flex items-center justify-center flex-shrink-0 transition-colors ${badgeStyle}`}
                       >
                         0{idx + 1}
                       </span>

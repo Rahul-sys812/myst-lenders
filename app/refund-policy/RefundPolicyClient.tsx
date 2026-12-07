@@ -47,7 +47,7 @@ export default function RefundPolicyClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <CheckCircle2 size={18} />
                 </span>
                 <span>2. Eligibility Conditions for a Full Refund</span>
@@ -70,7 +70,7 @@ export default function RefundPolicyClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <Clock size={18} />
                 </span>
                 <span>3. Refund Processing Timeline &amp; Method</span>
@@ -78,7 +78,7 @@ export default function RefundPolicyClient() {
               <p className="mb-3">
                 All approved refunds are initiated through our official payment gateway partner (Razorpay) back to the original payment source:
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs font-mono">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono">
                 <div>
                   <span className="text-slate-600 font-bold uppercase block mb-1">UPI Payments</span>
                   <span className="font-bold text-slate-900 text-sm">Instant to 24 Hours</span>
@@ -96,7 +96,7 @@ export default function RefundPolicyClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <RotateCcw size={18} />
                 </span>
                 <span>4. How to Request a Manual Refund</span>
@@ -104,7 +104,7 @@ export default function RefundPolicyClient() {
               <p className="mb-3">
                 If your refund was not triggered automatically, you can initiate a claim within 14 days of transaction by writing to our billing desk:
               </p>
-              <div className="p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs sm:text-sm font-mono space-y-1 text-gray-800">
+              <div className="p-4 rounded-lg bg-gray-50 border border-gray-200 text-xs sm:text-sm font-mono space-y-1 text-gray-800">
                 <p><strong>Email:</strong> contact@mystmoney.in</p>
                 <p><strong>Subject Line:</strong> Refund Request - [Your 10-Digit Mobile Number]</p>
                 <p><strong>Details to Include:</strong> Razorpay Payment ID (pay_xxxx), Date of Transaction, and Reason for Request.</p>

@@ -21,8 +21,8 @@ export default function TermsClient() {
 
       <section className="py-16 lg:py-24 bg-white relative">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <ScrollReveal className="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+          <ScrollReveal className="p-6 rounded-lg bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-sm">
+            <div className="w-12 h-12 rounded-lg bg-white border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
               <Scale size={24} />
             </div>
             <div>
@@ -53,7 +53,7 @@ export default function TermsClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <FileText size={18} />
                 </span>
                 <span>2. Nature of Platform Services</span>
@@ -77,7 +77,7 @@ export default function TermsClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <Award size={18} />
                 </span>
                 <span>3. ₹99 Assessment Fee &amp; 100% Refund Guarantee</span>
@@ -85,7 +85,7 @@ export default function TermsClient() {
               <p className="mb-3">
                 To maintain an uncompromised, zero-spam platform free from advertising bias or broker commissions, MYST charges a flat, nominal technology assessment fee of ₹99 (inclusive of GST).
               </p>
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm">
+              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-sm">
                 <strong>Zero-Match Refund Guarantee:</strong> If our matching engine determines that zero (0) RBI-registered lending institutions match your credit and income profile, you are entitled to a full 100% refund of the ₹99 assessment fee without any deduction within 7 business days. View our full{" "}
                 <Link href="/refund-policy" className="font-bold underline text-[#1a7a3c]">
                   Refund Policy
@@ -96,7 +96,7 @@ export default function TermsClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <ShieldAlert size={18} />
                 </span>
                 <span>4. Applicant Warrants &amp; Representations</span>
@@ -118,7 +118,7 @@ export default function TermsClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <Scale size={18} />
                 </span>
                 <span>5. Governing Law &amp; Jurisdiction</span>

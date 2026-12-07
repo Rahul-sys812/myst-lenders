@@ -334,7 +334,7 @@ export function AnimatedCtaBanner({
   );
 
   const buttonClasses =
-    "btn-shine relative px-7 sm:px-8 py-3.5 sm:py-4 rounded-xl text-white font-bold text-sm bg-gradient-to-r from-[#1a7a3c] to-[#145e2e] hover:from-[#145e2e] hover:to-[#0f4a24] shadow-[0_6px_18px_-4px_rgba(20,94,46,0.35)] hover:shadow-[0_10px_24px_-4px_rgba(20,94,46,0.48)] ring-1 ring-white/20 transition-all inline-flex items-center justify-center gap-2.5 whitespace-nowrap cursor-pointer";
+    "btn-shine relative px-7 sm:px-8 py-3.5 sm:py-4 rounded-lg text-white font-bold text-sm bg-gradient-to-r from-[#1a7a3c] to-[#145e2e] hover:from-[#145e2e] hover:to-[#0f4a24] shadow-[0_6px_18px_-4px_rgba(20,94,46,0.35)] hover:shadow-[0_10px_24px_-4px_rgba(20,94,46,0.48)] ring-1 ring-white/20 transition-all inline-flex items-center justify-center gap-2.5 whitespace-nowrap cursor-pointer";
 
   return (
     <motion.div
@@ -343,7 +343,7 @@ export function AnimatedCtaBanner({
       viewport={{ once: true, amount: 0.08 }}
       whileHover={{ y: -2 }}
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      className={`relative rounded-3xl p-[1px] ${
+      className={`relative rounded-xl p-[1px] ${
         isDark
           ? "bg-slate-800 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.45)]"
           : "bg-slate-200/95 shadow-[0_18px_48px_-14px_rgba(15,23,42,0.10)]"
@@ -351,7 +351,7 @@ export function AnimatedCtaBanner({
     >
       {/* Inner Card Surface with Architectural Cool-Slate / Obsidian Canvas */}
       <div
-        className={`relative rounded-[23px] p-6 sm:p-8 lg:p-10 overflow-hidden ${
+        className={`relative rounded-[11px] p-6 sm:p-8 lg:p-10 overflow-hidden ${
           isDark ? "bg-[#0b0f17] text-white" : "bg-[#f4f6f9] text-slate-950"
         }`}
       >
@@ -435,7 +435,7 @@ export function AnimatedCtaBanner({
             <motion.div
               animate={{ y: [0, -3, 0] }}
               transition={{ repeat: Infinity, duration: 3.6, ease: "easeInOut" }}
-              className={`w-13 h-13 sm:w-14 sm:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm border ${
+              className={`w-13 h-13 sm:w-14 sm:h-14 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm border ${
                 isDark
                   ? "bg-emerald-500/15 border-emerald-400/25 text-emerald-300"
                   : "bg-emerald-50/85 border-emerald-200/80 text-emerald-700"

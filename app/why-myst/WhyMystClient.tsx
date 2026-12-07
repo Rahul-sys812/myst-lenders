@@ -42,8 +42,8 @@ export default function WhyMystClient() {
 
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <StaggerItem>
-              <div className="h-full p-8 rounded-3xl bg-white border border-slate-200/90 hover:border-emerald-200 shadow-sm hover:shadow-xl transition-all space-y-4 group">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-50/75 border border-emerald-200/75 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center group-hover:scale-105 transition-all">
+              <div className="h-full p-8 rounded-xl bg-white border border-slate-200/90 hover:border-emerald-200 shadow-sm hover:shadow-xl transition-all space-y-4 group">
+                <div className="w-12 h-12 rounded-lg bg-emerald-50/75 border border-emerald-200/75 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center group-hover:scale-105 transition-all">
                   <ShieldCheck size={24} />
                 </div>
                 <h3 className="text-xl font-extrabold text-gray-900">Right to Direct Disbursals</h3>
@@ -54,8 +54,8 @@ export default function WhyMystClient() {
             </StaggerItem>
 
             <StaggerItem>
-              <div className="h-full p-8 rounded-3xl bg-white border border-slate-200/90 hover:border-sky-200 shadow-sm hover:shadow-xl transition-all space-y-4 group">
-                <div className="w-12 h-12 rounded-2xl bg-sky-50/75 border border-sky-200/75 text-sky-600 group-hover:bg-sky-600 group-hover:text-white flex items-center justify-center group-hover:scale-105 transition-all">
+              <div className="h-full p-8 rounded-xl bg-white border border-slate-200/90 hover:border-sky-200 shadow-sm hover:shadow-xl transition-all space-y-4 group">
+                <div className="w-12 h-12 rounded-lg bg-sky-50/75 border border-sky-200/75 text-sky-600 group-hover:bg-sky-600 group-hover:text-white flex items-center justify-center group-hover:scale-105 transition-all">
                   <Award size={24} />
                 </div>
                 <h3 className="text-xl font-extrabold text-gray-900">Right to Zero Score Damage</h3>
@@ -66,8 +66,8 @@ export default function WhyMystClient() {
             </StaggerItem>
 
             <StaggerItem>
-              <div className="h-full p-8 rounded-3xl bg-white border border-slate-200/90 hover:border-teal-200 shadow-sm hover:shadow-xl transition-all space-y-4 group">
-                <div className="w-12 h-12 rounded-2xl bg-teal-50/75 border border-teal-200/75 text-teal-600 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center group-hover:scale-105 transition-all">
+              <div className="h-full p-8 rounded-xl bg-white border border-slate-200/90 hover:border-teal-200 shadow-sm hover:shadow-xl transition-all space-y-4 group">
+                <div className="w-12 h-12 rounded-lg bg-teal-50/75 border border-teal-200/75 text-teal-600 group-hover:bg-teal-600 group-hover:text-white flex items-center justify-center group-hover:scale-105 transition-all">
                   <HeartHandshake size={24} />
                 </div>
                 <h3 className="text-xl font-extrabold text-gray-900">Right to Total Privacy</h3>

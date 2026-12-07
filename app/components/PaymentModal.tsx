@@ -21,7 +21,7 @@ interface PaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
   userProfile: Partial<UserProfile>;
-  onPaymentSuccess: (paymentDetails: { paymentId: string; amount: number }) => void;
+  onPaymentSuccess: (paymentDetails: { paymentId: string; orderId?: string; amount: number }) => void;
   evaluateProfile?: boolean;
   evaluationRunId?: number;
 }
@@ -290,6 +290,7 @@ export default function PaymentModal({
             if (verifyOk && verifyData?.success) {
               onPaymentSuccess({
                 paymentId: response.razorpay_payment_id,
+                orderId: response.razorpay_order_id,
                 amount: 99,
               });
             } else {
@@ -320,20 +321,21 @@ export default function PaymentModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-fade-in-up">
-      <div className="relative w-full max-w-[460px] bg-white rounded-3xl shadow-2xl p-6 sm:p-7 border border-gray-100 overflow-hidden max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-sm overflow-y-auto animate-fade-in-up">
+      <div className="relative w-full max-w-[460px] my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] bg-white rounded-xl shadow-2xl p-5 sm:p-7 border border-gray-100 flex flex-col overflow-hidden">
         
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors z-10 cursor-pointer"
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors z-10 cursor-pointer"
         >
           <X size={20} />
         </button>
 
         {/* Header: Clickable MYST Logo */}
-        <div className="flex justify-center pb-2">
+        <div className="flex justify-center pb-2 flex-shrink-0">
           <Link href="/" onClick={onClose} className="cursor-pointer group inline-block" title="MYST Money - Home">
             <Image
               src="/logo-2.png"
@@ -346,10 +348,12 @@ export default function PaymentModal({
           </Link>
         </div>
 
+        <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
+
         {/* STAGE 1: 7.5-SECOND PROGRESSIVE PROFILE EVALUATION */}
         {stage === "evaluating" && (
           <div className="py-6 space-y-6 text-center">
-            <div className="relative mx-auto w-20 h-20 rounded-2xl bg-[#eef8f2] border border-green-200 flex items-center justify-center shadow-xs">
+            <div className="relative mx-auto w-20 h-20 rounded-lg bg-[#eef8f2] border border-green-200 flex items-center justify-center shadow-xs">
               <Loader2 size={34} className="text-[#1a7a3c] animate-spin" />
               <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-[#1a7a3c] text-white flex items-center justify-center shadow-sm">
                 <Sparkles size={14} />
@@ -383,7 +387,7 @@ export default function PaymentModal({
             </div>
 
             {/* Progressive Status Steps */}
-            <div className="space-y-2.5 text-left max-w-sm mx-auto bg-gray-50/80 border border-gray-100 rounded-2xl p-4">
+            <div className="space-y-2.5 text-left max-w-sm mx-auto bg-gray-50/80 border border-gray-100 rounded-lg p-4">
               {EVALUATION_STEPS.map((item, idx) => {
                 const isDone = idx < evalStepIndex;
                 const isCurrent = idx === evalStepIndex;
@@ -415,6 +419,16 @@ export default function PaymentModal({
               <ShieldCheck size={14} className="text-green-600" />
               <span>256-Bit Encrypted &bull; Zero CIBIL Impact</span>
             </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#1a7a3c] hover:bg-[#156330] text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
           </div>
         )}
 
@@ -427,7 +441,7 @@ export default function PaymentModal({
               <h2 className="text-lg sm:text-xl font-black text-gray-900 tracking-tight leading-snug">
                 Congratulations! You are eligible for loan up to ₹1,50,000
               </h2>
-              <div className="mt-2 inline-flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-4 py-2">
+              <div className="mt-2 inline-flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-4 py-2">
                 <span className="text-2xl select-none">🏦</span>
                 <div className="text-left">
                   <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">
@@ -444,7 +458,7 @@ export default function PaymentModal({
             </div>
 
             {/* FEE CARD — Loan Upfront Fees + Disclaimer */}
-            <div className="p-5 rounded-2xl bg-[#f4faf6] border border-green-200/90 text-center relative overflow-hidden mt-3">
+            <div className="p-5 rounded-lg bg-[#f4faf6] border border-green-200/90 text-center relative overflow-hidden mt-3">
 
               <div className="space-y-0.5">
                 <div className="text-[11px] font-bold uppercase tracking-widest text-gray-400 mb-1">
@@ -475,7 +489,7 @@ export default function PaymentModal({
 
               {/* Error Message */}
               {errorMessage && (
-                <div className="mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-center">
+                <div className="mt-3 p-2.5 rounded-lg bg-red-50 border border-red-200 text-center">
                   <p className="text-xs font-semibold text-red-600">{errorMessage}</p>
                 </div>
               )}
@@ -485,7 +499,7 @@ export default function PaymentModal({
                 type="button"
                 onClick={handlePayment}
                 disabled={isProcessing}
-                className="w-full mt-4 py-3.5 px-4 rounded-xl text-white font-bold text-base shadow-md transition-all duration-200 hover:brightness-105 active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                className="w-full mt-4 py-3.5 px-4 rounded-lg text-white font-bold text-base shadow-md transition-all duration-200 hover:brightness-105 active:scale-95 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
                 style={{ backgroundColor: "#1a7a3c" }}
               >
                 {isProcessing ? (
@@ -560,7 +574,7 @@ export default function PaymentModal({
                       key={m.id}
                       type="button"
                       onClick={() => setPaymentMethod(m.id as any)}
-                      className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer ${
+                      className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs font-bold border-2 transition-all cursor-pointer ${
                         isSelected
                           ? "border-[#1a7a3c] bg-[#eef7f1] text-[#1a7a3c]"
                           : "border-gray-200 bg-white text-gray-600 hover:border-gray-300"
@@ -585,7 +599,7 @@ export default function PaymentModal({
                         key={app.id}
                         type="button"
                         onClick={() => setSelectedUpiApp(app.id)}
-                        className={`p-2 rounded-xl border text-center text-xs font-semibold transition-all cursor-pointer ${
+                        className={`p-2 rounded-lg border text-center text-xs font-semibold transition-all cursor-pointer ${
                           selectedUpiApp === app.id
                             ? "border-[#1a7a3c] bg-green-50 text-[#1a7a3c] font-bold"
                             : "border-gray-200 hover:border-gray-300 text-gray-700"
@@ -602,7 +616,7 @@ export default function PaymentModal({
                       placeholder="Optional UPI ID (e.g. name@oksbi or name@ybl)..."
                       value={upiId}
                       onChange={(e) => setUpiId(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
+                      className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-lg focus:border-green-600 focus:outline-none"
                     />
                     {upiId.trim() && !upiId.includes("@") && (
                       <p className="text-[11px] text-amber-700 font-medium">
@@ -613,7 +627,7 @@ export default function PaymentModal({
                   </div>
 
                   {!userProfile.mobile && (
-                    <div className="flex items-center border border-gray-200 rounded-xl px-3 py-2 focus-within:border-green-600">
+                    <div className="flex items-center border border-gray-200 rounded-lg px-3 py-2 focus-within:border-green-600">
                       <span className="text-xs font-semibold text-gray-500 border-r border-gray-200 pr-2 mr-2">
                         +91
                       </span>
@@ -639,7 +653,7 @@ export default function PaymentModal({
                     maxLength={19}
                     value={cardNumber}
                     onChange={(e) => setCardNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
+                    className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-lg focus:border-green-600 focus:outline-none"
                   />
                   <div className="grid grid-cols-2 gap-2">
                     <input
@@ -648,7 +662,7 @@ export default function PaymentModal({
                       maxLength={5}
                       value={cardExpiry}
                       onChange={(e) => setCardExpiry(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
+                      className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-lg focus:border-green-600 focus:outline-none"
                     />
                     <input
                       type="password"
@@ -656,7 +670,7 @@ export default function PaymentModal({
                       maxLength={3}
                       value={cardCvv}
                       onChange={(e) => setCardCvv(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-xl focus:border-green-600 focus:outline-none"
+                      className="w-full px-3.5 py-2.5 text-xs border border-gray-200 rounded-lg focus:border-green-600 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -671,7 +685,7 @@ export default function PaymentModal({
                           key={bank}
                           type="button"
                           onClick={() => setSelectedBank(bank)}
-                          className={`p-2 rounded-xl border text-xs text-center font-medium transition-all cursor-pointer ${
+                          className={`p-2 rounded-lg border text-xs text-center font-medium transition-all cursor-pointer ${
                             selectedBank === bank
                               ? "border-[#1a7a3c] bg-green-50 text-[#1a7a3c] font-bold"
                               : "border-gray-200 hover:border-gray-300 text-gray-700"
@@ -686,25 +700,35 @@ export default function PaymentModal({
               )}
             </div>
 
-            {/* Bottom Pay Button */}
-            <button
-              type="button"
-              onClick={handlePayment}
-              disabled={isProcessing}
-              className="btn-shine group relative w-full mt-5 py-4 px-4 rounded-xl text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.45)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.65)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed overflow-hidden"
-            >
-              {isProcessing ? (
-                <>
-                  <Loader2 size={18} className="animate-spin" />
-                  Matching Your Lenders...
-                </>
-              ) : (
-                <>
-                  <Lock size={16} className="transition-transform group-hover:scale-110" />
-                  <span>Pay ₹99 &amp; Get My Lender List</span>
-                </>
-              )}
-            </button>
+            {/* Bottom Pay + Cancel Buttons */}
+            <div className="mt-5 flex flex-col-reverse sm:flex-row items-center gap-2.5">
+              <button
+                type="button"
+                onClick={onClose}
+                disabled={isProcessing}
+                className="w-full sm:w-auto px-5 py-4 rounded-lg bg-[#1a7a3c] hover:bg-[#156330] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handlePayment}
+                disabled={isProcessing}
+                className="btn-shine group relative w-full sm:flex-1 py-4 px-4 rounded-lg text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.45)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.65)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed overflow-hidden"
+              >
+                {isProcessing ? (
+                  <>
+                    <Loader2 size={18} className="animate-spin" />
+                    Matching Your Lenders...
+                  </>
+                ) : (
+                  <>
+                    <Lock size={16} className="transition-transform group-hover:scale-110" />
+                    <span>Pay ₹99 &amp; Get My Lender List</span>
+                  </>
+                )}
+              </button>
+            </div>
 
             {/* Security & Refund Notice */}
             <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
@@ -742,6 +766,8 @@ export default function PaymentModal({
             </div>
           </>
         )}
+
+        </div>
 
       </div>
     </div>

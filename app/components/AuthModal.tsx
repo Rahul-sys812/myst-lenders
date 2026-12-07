@@ -213,17 +213,20 @@ export default function AuthModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in-up">
-      <div className="relative w-full max-w-[400px] bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-gray-100 overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in-up">
+      <div className="relative w-full max-w-[400px] my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] bg-white rounded-xl shadow-2xl p-5 sm:p-7 border border-gray-100 flex flex-col overflow-hidden">
         
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors"
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors z-10 cursor-pointer"
         >
           <X size={20} />
         </button>
+
+        <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
 
         {/* STEP 1: EMAIL LOGIN / REGISTER */}
         {step === "email" && (
@@ -258,7 +261,7 @@ export default function AuthModal({
                   Email Address <span className="text-red-500 font-bold ml-1">*</span>
                 </label>
                 <div
-                  className={`flex items-center border-2 rounded-xl px-3.5 py-3 transition-all bg-gray-50/50 ${
+                  className={`flex items-center border-2 rounded-lg px-3.5 py-3 transition-all bg-gray-50/50 ${
                     errorMsg
                       ? "border-red-500 focus-within:border-red-500 focus-within:ring-2 focus-within:ring-red-100"
                       : "border-gray-200 focus-within:border-green-600 focus-within:ring-2 focus-within:ring-green-100"
@@ -286,20 +289,29 @@ export default function AuthModal({
                 )}
               </div>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="btn-shine w-full py-3.5 px-4 rounded-xl text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" />
-                    Sending OTP...
-                  </>
-                ) : (
-                  "Send OTP"
-                )}
-              </button>
+              <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#1a7a3c] hover:bg-[#156330] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="btn-shine w-full sm:flex-1 py-3.5 px-4 rounded-lg text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      Sending OTP...
+                    </>
+                  ) : (
+                    "Send OTP"
+                  )}
+                </button>
+              </div>
             </form>
 
             <p className="text-[11px] text-gray-500 leading-relaxed px-3">
@@ -416,7 +428,7 @@ export default function AuthModal({
                       handleOtpChange(idx, e.target.value);
                     }}
                     onKeyDown={(e) => handleKeyDown(idx, e)}
-                    className="w-10 h-12 sm:w-11 sm:h-13 text-center text-lg sm:text-xl font-bold border-2 border-gray-200 rounded-xl focus:border-green-600 focus:ring-2 focus:ring-green-100 outline-none transition-all bg-gray-50/50"
+                    className="w-10 h-12 sm:w-11 sm:h-13 text-center text-lg sm:text-xl font-bold border-2 border-gray-200 rounded-lg focus:border-green-600 focus:ring-2 focus:ring-green-100 outline-none transition-all bg-gray-50/50"
                   />
                 ))}
               </div>
@@ -446,21 +458,30 @@ export default function AuthModal({
                 )}
               </div>
 
-              {/* Verify & Continue Button */}
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="btn-shine w-full py-3.5 px-4 rounded-xl text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" />
-                    Verifying...
-                  </>
-                ) : (
-                  "Verify & Continue"
-                )}
-              </button>
+              {/* Verify & Continue + Cancel Buttons */}
+              <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#1a7a3c] hover:bg-[#156330] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="btn-shine w-full sm:flex-1 py-3.5 px-4 rounded-lg text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 size={18} className="animate-spin" />
+                      Verifying...
+                    </>
+                  ) : (
+                    "Verify & Continue"
+                  )}
+                </button>
+              </div>
 
               {/* Change Email Address */}
               <button
@@ -496,6 +517,8 @@ export default function AuthModal({
 
           </div>
         )}
+
+        </div>
 
       </div>
     </div>

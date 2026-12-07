@@ -42,7 +42,7 @@ export default function EducationLoanClient() {
                 Empowering students to pursue STEM, MBA, Medicine, and vocational degrees in India (IIT, IIM, BITS) and abroad (USA, UK, Canada, Germany). Enjoy extended moratorium periods where repayments start only after course completion and employment placement.
               </p>
 
-              <div className="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center font-mono">
+              <div className="grid grid-cols-3 gap-4 p-4 rounded-lg bg-slate-50 border border-slate-200 text-center font-mono">
                 <div>
                   <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
                     INTEREST RATE
@@ -73,7 +73,7 @@ export default function EducationLoanClient() {
                 {isLoggedIn ? (
                   <button
                     onClick={goToDashboard}
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer overflow-hidden"
+                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-lg font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer overflow-hidden"
                   >
                     <span className="relative z-10">Check Education Lenders (Dashboard)</span>
                     <ArrowRight
@@ -84,7 +84,7 @@ export default function EducationLoanClient() {
                 ) : (
                   <Link
                     href="/#home"
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 overflow-hidden"
+                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-lg font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 overflow-hidden"
                   >
                     <span className="relative z-10">Check Education Loan Eligibility (₹99)</span>
                     <ArrowRight
@@ -97,21 +97,21 @@ export default function EducationLoanClient() {
             </div>
 
             <div className="lg:col-span-5 relative">
-              <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-2xl relative bg-gray-900 max-h-[480px]">
+              <div className="rounded-xl overflow-hidden border border-slate-200 shadow-2xl relative bg-white">
                 <Image
                   src="/images/loan-education.jpg"
                   alt="Education loan financing up to ₹1.5 Crores for domestic and overseas higher studies"
-                  width={1200}
-                  height={1800}
-                  className="object-cover w-full h-full max-h-[480px]"
+                  width={1376}
+                  height={768}
+                  className="object-cover w-full h-auto"
                 />
               </div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-gray-100">
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-3 hover:shadow-md transition-all">
-              <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center">
+            <div className="p-6 rounded-lg bg-white border border-slate-200 space-y-3 hover:shadow-md transition-all">
+              <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center">
                 <CheckCircle2 size={20} />
               </div>
               <h3 className="text-base font-bold text-gray-900">
@@ -121,8 +121,8 @@ export default function EducationLoanClient() {
                 Eligible under the Credit Guarantee Fund Scheme for Education Loans (CGFSEL) with zero tangible security.
               </p>
             </div>
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-3 hover:shadow-md transition-all">
-              <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center">
+            <div className="p-6 rounded-lg bg-white border border-slate-200 space-y-3 hover:shadow-md transition-all">
+              <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center">
                 <Percent size={20} />
               </div>
               <h3 className="text-base font-bold text-gray-900">Section 80E Tax Benefits</h3>
@@ -130,8 +130,8 @@ export default function EducationLoanClient() {
                 100% tax deduction on the full interest paid for up to 8 consecutive financial years.
               </p>
             </div>
-            <div className="p-6 rounded-2xl bg-white border border-slate-200 space-y-3 hover:shadow-md transition-all">
-              <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center">
+            <div className="p-6 rounded-lg bg-white border border-slate-200 space-y-3 hover:shadow-md transition-all">
+              <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center">
                 <Award size={20} />
               </div>
               <h3 className="text-base font-bold text-gray-900">100% Comprehensive Coverage</h3>

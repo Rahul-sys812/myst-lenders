@@ -26,7 +26,7 @@ export default function CategoryFaqAndLinks({
       {faqs.length > 0 && (
         <section aria-labelledby="category-faq-heading" className="space-y-6">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 text-[#1a7a3c] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-lg bg-emerald-50 border border-emerald-200 text-[#1a7a3c] flex items-center justify-center">
               <HelpCircle size={18} />
             </div>
             <div>
@@ -45,7 +45,7 @@ export default function CategoryFaqAndLinks({
               return (
                 <div
                   key={faq.q}
-                  className={`rounded-2xl border bg-white transition-all overflow-hidden ${
+                  className={`rounded-lg border bg-white transition-all overflow-hidden ${
                     isOpen ? "border-emerald-200 shadow-sm" : "border-slate-200"
                   }`}
                 >
@@ -115,7 +115,7 @@ export default function CategoryFaqAndLinks({
             <Link
               key={cat.id}
               href={cat.href}
-              className="p-4 rounded-2xl bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 transition-all flex flex-col justify-between gap-2 group"
+              className="p-4 rounded-lg bg-slate-50 hover:bg-emerald-50/70 border border-slate-200 hover:border-emerald-300 transition-all flex flex-col justify-between gap-2 group"
             >
               <div>
                 <h3 className="text-sm font-extrabold text-slate-950 group-hover:text-[#1a7a3c] transition-colors">

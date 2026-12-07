@@ -124,73 +124,50 @@ export default function ServicesSection({ onStartAuth }: ServicesSectionProps) {
           subtitle="From smart lender discovery to fraud-free direct bank applications, MYST provides all the tools you need for a stress-free borrowing experience."
         />
 
-        {/* 3 Main Featured Services with Colorful Icons & Stagger Motion */}
+        {/* 3 Main Featured Services with Clean Full Images & Hover Summary */}
         <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
           {services.map((item, idx) => {
-            const Icon = item.icon;
             const theme = ACCENT_THEMES[item.accent];
             return (
               <StaggerItem key={idx}>
                 <motion.div
                   whileHover={{ y: -6 }}
                   transition={{ type: "spring", stiffness: 300, damping: 24 }}
-                  className={`h-full rounded-3xl bg-white border border-slate-200/90 ${theme.cardHoverBorder} shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-2xl transition-shadow duration-300 flex flex-col overflow-hidden group`}
+                  className={`h-full rounded-xl bg-white border border-slate-200/90 ${theme.cardHoverBorder} shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-2xl transition-shadow duration-300 flex flex-col overflow-hidden group`}
                 >
-                  {/* Image Header */}
-                  <div className="relative h-56 sm:h-64 w-full bg-gray-50 overflow-hidden">
+                  {/* Clean Full-Frame Unbadged Image Header with Hover Summary */}
+                  <div className="relative aspect-[3/2] w-full bg-slate-100 overflow-hidden">
                     <Image
                       src={item.image}
                       alt={item.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-                    
-                    {/* Colored Badge */}
-                    <div className="absolute top-4 left-4">
-                      <span className={`px-3 py-1 rounded-full bg-white/95 backdrop-blur-md ${theme.iconText} text-xs font-extrabold shadow-sm border border-white`}>
-                        {item.badge}
-                      </span>
-                    </div>
-
-                    {/* Subtle Frosted Light Icon Badge */}
-                    <div className={`absolute bottom-4 left-4 w-11 h-11 rounded-2xl bg-white/95 backdrop-blur-md flex items-center justify-center ${theme.iconText} shadow-lg border border-white/80 group-hover:scale-105 transition-transform`}>
-                      <Icon size={20} />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5 text-left">
+                      <p className="text-xs text-white/95 font-medium leading-relaxed line-clamp-2 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                        {item.description}
+                      </p>
+                      <p className="text-[11px] font-bold text-emerald-300 mt-1.5 translate-y-2 group-hover:translate-y-0 transition-transform duration-300 delay-75">
+                        {item.benefits[0]}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Card Body */}
-                  <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-5">
-                    <div className="space-y-3">
-                      <h3 className="text-xl font-extrabold text-slate-950 transition-colors">
-                        {item.title}
-                      </h3>
-                      <p className="text-sm text-slate-800 leading-relaxed font-medium">
-                        {item.description}
-                      </p>
+                  {/* Minimal Card Body */}
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                    <h3 className="text-lg sm:text-xl font-extrabold text-slate-950 group-hover:text-[#1a7a3c] transition-colors">
+                      {item.title}
+                    </h3>
 
-                      {/* Benefit points */}
-                      <div className="pt-2 space-y-2">
-                        {item.benefits.map((b, bIdx) => (
-                          <div key={bIdx} className="flex items-center gap-2 text-xs text-slate-900 font-semibold">
-                            <span className={`w-1.5 h-1.5 rounded-full ${theme.dotBg} opacity-75 flex-shrink-0`} />
-                            <span>{b}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="pt-4 border-t border-gray-100">
-                      <button
-                        type="button"
-                        onClick={handleAction}
-                        className="w-full py-3 px-4 rounded-xl bg-gray-50 hover:bg-gradient-to-r hover:from-[#1a7a3c] hover:to-[#156330] text-[#1a7a3c] hover:text-white font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 group-hover:bg-gradient-to-r group-hover:from-[#1a7a3c] group-hover:to-[#156330] group-hover:text-white group-hover:shadow-[0_4px_14px_rgba(26,122,60,0.35)] cursor-pointer"
-                      >
-                        <span>Unlock This Service</span>
-                        <ArrowRight size={16} />
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAction}
+                      className="w-full py-3 px-4 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-[#1a7a3c] hover:to-[#156330] text-[#1a7a3c] hover:text-white font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 group-hover:bg-gradient-to-r group-hover:from-[#1a7a3c] group-hover:to-[#156330] group-hover:text-white group-hover:shadow-[0_4px_14px_rgba(26,122,60,0.35)] cursor-pointer"
+                    >
+                      <span>Unlock This Service</span>
+                      <ArrowRight size={16} />
+                    </button>
                   </div>
                 </motion.div>
               </StaggerItem>
@@ -208,9 +185,9 @@ export default function ServicesSection({ onStartAuth }: ServicesSectionProps) {
                 <motion.div
                   whileHover={{ y: -4 }}
                   transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                  className={`h-full p-6 rounded-2xl bg-white border border-slate-200/90 ${theme.cardHoverBorder} shadow-sm hover:shadow-xl transition-all flex items-start gap-4 group`}
+                  className={`h-full p-6 rounded-lg bg-white border border-slate-200/90 ${theme.cardHoverBorder} shadow-sm hover:shadow-xl transition-all flex items-start gap-4 group`}
                 >
-                  <div className={`w-12 h-12 rounded-xl border ${theme.iconBorder} ${theme.iconBg} ${theme.iconText} flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:scale-105 transition-transform`}>
+                  <div className={`w-12 h-12 rounded-lg border ${theme.iconBorder} ${theme.iconBg} ${theme.iconText} flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:scale-105 transition-transform`}>
                     <Icon size={22} />
                   </div>
                   <div>

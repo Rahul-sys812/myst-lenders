@@ -22,7 +22,7 @@ export default function BlogClient() {
 
       <section className="pb-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-6 sm:p-8 rounded-3xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-6 sm:p-8 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-lg font-extrabold text-slate-950">
                 Ready to Put These Credit Strategies Into Action?
@@ -34,13 +34,13 @@ export default function BlogClient() {
             <div className="flex flex-wrap items-center gap-3 text-xs font-bold">
               <Link
                 href="/lenders"
-                className="px-4 py-2.5 rounded-xl bg-[#1a7a3c] text-white hover:bg-[#156330] transition-colors"
+                className="px-4 py-2.5 rounded-lg bg-[#1a7a3c] text-white hover:bg-[#156330] transition-colors"
               >
                 Explore 38+ Lenders
               </Link>
               <Link
                 href="/#emi-calculator"
-                className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-800 hover:border-emerald-300 transition-colors"
+                className="px-4 py-2.5 rounded-lg bg-white border border-slate-200 text-slate-800 hover:border-emerald-300 transition-colors"
               >
                 Open EMI Calculator
               </Link>

@@ -4,7 +4,34 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, ChevronDown, ArrowRight, ShieldCheck, Calculator, Sparkles, Building2, User, Zap, HelpCircle, Lock } from "lucide-react";
+import {
+  Menu,
+  X,
+  ChevronDown,
+  ArrowRight,
+  ShieldCheck,
+  Calculator,
+  Sparkles,
+  Building2,
+  User,
+  Zap,
+  HelpCircle,
+  Lock,
+  BookOpen,
+  Compass,
+  Landmark,
+  Briefcase,
+  GraduationCap,
+  Home,
+  Coins,
+  MapPin,
+  BadgeCheck,
+  FileText,
+  PhoneCall,
+  Layers,
+  Percent,
+  UserCheck,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 interface NavbarProps {
@@ -34,6 +61,7 @@ export default function Navbar({
   const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const {
+    hasOtpSession,
     isLoggedIn: authIsLoggedIn,
     logout: authLogout,
     goToDashboard: authGoToDashboard,
@@ -269,6 +297,27 @@ export default function Navbar({
                     Logout
                   </button>
                 </div>
+              ) : hasOtpSession ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    id="complete-setup-btn"
+                    onClick={() => {
+                      if (onOpenModal) onOpenModal();
+                      else handleGoToHome();
+                    }}
+                    className="h-8.5 px-3.5 sm:px-4 text-xs font-semibold rounded-[4px] text-white bg-[#1a7a3c] hover:bg-[#156330] shadow-xs active:scale-95 transition-all cursor-pointer flex items-center gap-1.5"
+                    title="Complete your profile and ₹99 assessment to unlock matched lenders"
+                  >
+                    <Lock size={12} className="text-emerald-200" />
+                    <span>Unlock Lenders</span>
+                  </button>
+                  <button
+                    onClick={handleLogout}
+                    className="h-8 px-3 text-xs font-medium text-gray-600 hover:text-black rounded-[4px] hover:bg-black/5 transition-colors cursor-pointer"
+                  >
+                    Logout
+                  </button>
+                </div>
               ) : (
                 <button
                   id="login-btn"
@@ -336,226 +385,223 @@ export default function Navbar({
           >
             <div className="grid grid-cols-1 md:grid-cols-3 gap-12 lg:gap-16">
 
-              {/* Column 1: Resources (Tesla Header with Category Thumbnail) */}
+              {/* Column 1: Resources */}
               <div className="space-y-4">
-                <div className="flex items-center gap-3.5 pb-3 border-b border-gray-100">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
-                    <img
-                      src="/images/service-ai.jpg"
-                      alt="MYST Money borrower guides and credit resources"
-                      width={80}
-                      height={80}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-center"
-                    />
+                <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[#1a7a3c] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <BookOpen size={19} />
                   </div>
                   <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Resources
                   </p>
                 </div>
-                <ul className="space-y-3">
+                <ul className="space-y-2.5">
                   <li>
                     <Link
                       href="/#home"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Check Eligibility
+                      <Sparkles size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Check Eligibility</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/lenders"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      38+ RBI Lenders
+                      <Landmark size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>38+ RBI Lenders</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/loan-categories"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Current Interest Offers
+                      <Percent size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Current Interest Offers</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/how-it-works"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      How It Works
+                      <Layers size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>How It Works</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/blog"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Borrower Guides &amp; CIBIL Tips
+                      <BookOpen size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Borrower Guides &amp; CIBIL Tips</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/faq"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Frequently Asked Questions
+                      <HelpCircle size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Frequently Asked Questions</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/security"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Safety &amp; 256-Bit Encryption
+                      <ShieldCheck size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Safety &amp; 256-Bit Encryption</span>
                     </Link>
                   </li>
                 </ul>
               </div>
 
-              {/* Column 2: Location Services & Borrower Tools (Tesla Header with Category Thumbnail) */}
+              {/* Column 2: Location Services & Borrower Tools */}
               <div className="space-y-4">
-                <div className="flex items-center gap-3.5 pb-3 border-b border-gray-100">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
-                    <img
-                      src="/images/blog-smart.jpg"
-                      alt="MYST Money pan-India loan tools and EMI calculator"
-                      width={80}
-                      height={80}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-center"
-                    />
+                <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+                  <div className="w-10 h-10 rounded-lg bg-sky-50 border border-sky-200/80 text-sky-700 flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <Compass size={19} />
                   </div>
                   <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Location Services &amp; Tools
                   </p>
                 </div>
-                <ul className="space-y-3">
+                <ul className="space-y-2.5">
                   <li>
                     <Link
                       href="/contact"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Find Us (450+ Cities in India)
+                      <MapPin size={15} className="text-sky-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Find Us (450+ Cities in India)</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/#emi-calculator"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      EMI Calculator Tool
+                      <Calculator size={15} className="text-sky-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>EMI Calculator Tool</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/refund-policy"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      ₹99 Assessment Fee Guarantee
+                      <BadgeCheck size={15} className="text-sky-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>₹99 Assessment Fee Guarantee</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/grievance"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      RBI Compliance &amp; Grievance Desk
+                      <ShieldCheck size={15} className="text-sky-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>RBI Compliance &amp; Grievance Desk</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/why-myst"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Anti-Spam Pledge
+                      <Lock size={15} className="text-sky-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Anti-Spam Pledge</span>
                     </Link>
                   </li>
                 </ul>
               </div>
 
-              {/* Column 3: Company (Tesla Header with Category Thumbnail) */}
+              {/* Column 3: Company */}
               <div className="space-y-4">
-                <div className="flex items-center gap-3.5 pb-3 border-b border-gray-100">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
-                    <img
-                      src="/images/about-mission-vision.jpg"
-                      alt="MYST Money company policies and institutional overview"
-                      width={80}
-                      height={80}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-center"
-                    />
+                <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+                  <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200/90 text-slate-800 flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <Building2 size={19} />
                   </div>
                   <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Company
                   </p>
                 </div>
-                <ul className="space-y-3">
+                <ul className="space-y-2.5">
                   <li>
                     <Link
                       href="/about"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      About MYST Money
+                      <Building2 size={15} className="text-slate-600 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>About MYST Money</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/contact"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Contact &amp; Support Desk
+                      <PhoneCall size={15} className="text-slate-600 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Contact &amp; Support Desk</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/privacy-policy"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Privacy Policy
+                      <ShieldCheck size={15} className="text-slate-600 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Privacy Policy</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/terms"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Terms &amp; Conditions
+                      <FileText size={15} className="text-slate-600 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Terms &amp; Conditions</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/refund-policy"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      100% Refund Policy
+                      <BadgeCheck size={15} className="text-slate-600 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>100% Refund Policy</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/grievance"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Statutory Nodal Officer
+                      <UserCheck size={15} className="text-slate-600 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Statutory Nodal Officer</span>
                     </Link>
                   </li>
                 </ul>
@@ -571,35 +617,31 @@ export default function Navbar({
           >
             <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-14">
 
-              {/* Column 1: Personal & Salaried (Header with Category Thumbnail) */}
+              {/* Column 1: Personal & Salaried */}
               <div className="space-y-4">
-                <div className="flex items-center gap-3.5 pb-3 border-b border-gray-100">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
-                    <img
-                      src="/images/loan-salaried.jpg"
-                      alt="Personal and salaried loans on MYST Money"
-                      width={80}
-                      height={80}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-center"
-                    />
+                <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[#1a7a3c] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <Briefcase size={19} />
                   </div>
                   <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Personal &amp; Salaried
                   </p>
                 </div>
-                <ul className="space-y-3.5">
+                <ul className="space-y-3">
                   <li>
                     <Link
                       href="/loan-categories/salaried"
                       onClick={closeMenu}
-                      className="group block"
+                      className="group flex items-start gap-2.5"
                     >
-                      <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
-                        Salaried Personal Loans
-                      </div>
-                      <div className="text-xs text-gray-500 font-normal mt-0.5">
-                        From 10.49% p.a. • Up to ₹40 Lakhs
+                      <Briefcase size={16} className="mt-0.5 text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <div>
+                        <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
+                          Salaried Personal Loans
+                        </div>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5">
+                          From 10.49% p.a. • Up to ₹40 Lakhs
+                        </div>
                       </div>
                     </Link>
                   </li>
@@ -607,13 +649,16 @@ export default function Navbar({
                     <Link
                       href="/loan-categories/instant"
                       onClick={closeMenu}
-                      className="group block"
+                      className="group flex items-start gap-2.5"
                     >
-                      <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
-                        Instant Cash Micro-Loans
-                      </div>
-                      <div className="text-xs text-gray-500 font-normal mt-0.5">
-                        10-Minute Phone Disbursal • Up to ₹1.5L
+                      <Zap size={16} className="mt-0.5 text-teal-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <div>
+                        <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
+                          Instant Cash Micro-Loans
+                        </div>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5">
+                          10-Minute Phone Disbursal • Up to ₹1.5L
+                        </div>
                       </div>
                     </Link>
                   </li>
@@ -621,13 +666,16 @@ export default function Navbar({
                     <Link
                       href="/loan-categories/personal"
                       onClick={closeMenu}
-                      className="group block"
+                      className="group flex items-start gap-2.5"
                     >
-                      <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
-                        All-Purpose Multi-Utility Loans
-                      </div>
-                      <div className="text-xs text-gray-500 font-normal mt-0.5">
-                        Zero End-Use Restriction • Up to ₹25L
+                      <User size={16} className="mt-0.5 text-purple-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <div>
+                        <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
+                          All-Purpose Multi-Utility Loans
+                        </div>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5">
+                          Zero End-Use Restriction • Up to ₹25L
+                        </div>
                       </div>
                     </Link>
                   </li>
@@ -635,48 +683,47 @@ export default function Navbar({
                     <Link
                       href="/loan-categories/education"
                       onClick={closeMenu}
-                      className="group block"
+                      className="group flex items-start gap-2.5"
                     >
-                      <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
-                        Education Loans (Higher Studies)
-                      </div>
-                      <div className="text-xs text-gray-500 font-normal mt-0.5">
-                        Moratorium Period • Domestic &amp; Abroad
+                      <GraduationCap size={16} className="mt-0.5 text-sky-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <div>
+                        <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
+                          Education Loans (Higher Studies)
+                        </div>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5">
+                          Moratorium Period • Domestic &amp; Abroad
+                        </div>
                       </div>
                     </Link>
                   </li>
                 </ul>
               </div>
 
-              {/* Column 2: Business & Secured Asset Backed (Header with Category Thumbnail) */}
+              {/* Column 2: Business & Secured Asset Backed */}
               <div className="space-y-4">
-                <div className="flex items-center gap-3.5 pb-3 border-b border-gray-100">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
-                    <img
-                      src="/images/loan-business.jpg"
-                      alt="Business and asset-backed loans on MYST Money"
-                      width={80}
-                      height={80}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-center"
-                    />
+                <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+                  <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-200/80 text-blue-700 flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <Building2 size={19} />
                   </div>
                   <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Business &amp; Asset Backed
                   </p>
                 </div>
-                <ul className="space-y-3.5">
+                <ul className="space-y-3">
                   <li>
                     <Link
                       href="/loan-categories/business"
                       onClick={closeMenu}
-                      className="group block"
+                      className="group flex items-start gap-2.5"
                     >
-                      <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
-                        Self-Employed &amp; MSME Loans
-                      </div>
-                      <div className="text-xs text-gray-500 font-normal mt-0.5">
-                        Collateral-Free Capital • Up to ₹1.5 Cr
+                      <Building2 size={16} className="mt-0.5 text-blue-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <div>
+                        <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
+                          Self-Employed &amp; MSME Loans
+                        </div>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5">
+                          Collateral-Free Capital • Up to ₹1.5 Cr
+                        </div>
                       </div>
                     </Link>
                   </li>
@@ -684,13 +731,16 @@ export default function Navbar({
                     <Link
                       href="/loan-categories/home"
                       onClick={closeMenu}
-                      className="group block"
+                      className="group flex items-start gap-2.5"
                     >
-                      <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
-                        Home Loans &amp; Balance Transfer
-                      </div>
-                      <div className="text-xs text-gray-500 font-normal mt-0.5">
-                        Lowest Rates from 8.35% • Up to 30 Years
+                      <Home size={16} className="mt-0.5 text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <div>
+                        <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
+                          Home Loans &amp; Balance Transfer
+                        </div>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5">
+                          Lowest Rates from 8.35% • Up to 30 Years
+                        </div>
                       </div>
                     </Link>
                   </li>
@@ -698,13 +748,16 @@ export default function Navbar({
                     <Link
                       href="/loan-categories/gold"
                       onClick={closeMenu}
-                      className="group block"
+                      className="group flex items-start gap-2.5"
                     >
-                      <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
-                        Gold Loans (Instant Valuation)
-                      </div>
-                      <div className="text-xs text-gray-500 font-normal mt-0.5">
-                        From 0.79% p.m. • Zero Income Proof
+                      <Coins size={16} className="mt-0.5 text-amber-600/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <div>
+                        <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
+                          Gold Loans (Instant Valuation)
+                        </div>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5">
+                          From 0.79% p.m. • Zero Income Proof
+                        </div>
                       </div>
                     </Link>
                   </li>
@@ -712,62 +765,61 @@ export default function Navbar({
                     <Link
                       href="/loan-categories/lap"
                       onClick={closeMenu}
-                      className="group block"
+                      className="group flex items-start gap-2.5"
                     >
-                      <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
-                        Loan Against Property (LAP)
-                      </div>
-                      <div className="text-xs text-gray-500 font-normal mt-0.5">
-                        Commercial &amp; Residential • Up to ₹10 Cr
+                      <Landmark size={16} className="mt-0.5 text-slate-600 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <div>
+                        <div className="text-sm font-semibold text-gray-900 group-hover:text-[#1a7a3c] group-hover:translate-x-1 transition-all">
+                          Loan Against Property (LAP)
+                        </div>
+                        <div className="text-xs text-gray-500 font-normal mt-0.5">
+                          Commercial &amp; Residential • Up to ₹10 Cr
+                        </div>
                       </div>
                     </Link>
                   </li>
                 </ul>
               </div>
 
-              {/* Column 3: Institutional Discovery (Header with Category Thumbnail) */}
+              {/* Column 3: Institutional Discovery */}
               <div className="space-y-4">
-                <div className="flex items-center gap-3.5 pb-3 border-b border-gray-100">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-200/90 shadow-sm">
-                    <img
-                      src="/images/service-shield.jpg"
-                      alt="RBI-regulated institutional lender discovery on MYST Money"
-                      width={80}
-                      height={80}
-                      loading="lazy"
-                      className="w-full h-full object-cover object-center"
-                    />
+                <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
+                  <div className="w-10 h-10 rounded-lg bg-emerald-50 border border-emerald-200/80 text-[#1a7a3c] flex items-center justify-center flex-shrink-0 shadow-2xs">
+                    <Landmark size={19} />
                   </div>
                   <p className="text-sm font-bold text-slate-800 uppercase tracking-wider">
                     Institutional Discovery
                   </p>
                 </div>
-                <ul className="space-y-3.5">
+                <ul className="space-y-3">
                   <li>
                     <Link
                       href="/lenders"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Compare 38+ RBI Lenders
+                      <Landmark size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Compare 38+ RBI Lenders</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/loan-categories"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      View All Categories Overview
+                      <Layers size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>View All Categories Overview</span>
                     </Link>
                   </li>
                   <li>
                     <Link
                       href="/#emi-calculator"
                       onClick={closeMenu}
-                      className="text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all block"
+                      className="flex items-center gap-2.5 text-sm font-semibold text-gray-900 hover:text-[#1a7a3c] hover:translate-x-1 transition-all group"
                     >
-                      Calculate Monthly EMI
+                      <Calculator size={15} className="text-[#1a7a3c]/80 group-hover:text-[#1a7a3c] flex-shrink-0" />
+                      <span>Calculate Monthly EMI</span>
                     </Link>
                   </li>
                   <li className="pt-2">
@@ -1033,6 +1085,29 @@ export default function Navbar({
                 className="w-full py-2.5 text-xs font-bold text-white bg-[#1a7a3c] rounded-[4px] shadow-xs cursor-pointer"
               >
                 My Dashboard
+              </button>
+              <button
+                onClick={() => {
+                  handleLogout();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="w-full py-2 text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-[4px] cursor-pointer"
+              >
+                Logout
+              </button>
+            </div>
+          ) : hasOtpSession ? (
+            <div className="space-y-2">
+              <button
+                onClick={() => {
+                  if (onOpenModal) onOpenModal();
+                  else handleGoToHome();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="w-full py-2.5 text-xs font-bold text-white bg-[#1a7a3c] rounded-[4px] shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <Lock size={13} className="text-emerald-200" />
+                <span>Complete Setup to Unlock (₹99)</span>
               </button>
               <button
                 onClick={() => {

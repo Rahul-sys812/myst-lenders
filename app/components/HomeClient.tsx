@@ -24,10 +24,13 @@ import LegalModal from "./LegalModal";
 import LoanCategoryModal from "./LoanCategoryModal";
 import { UserProfile } from "../types";
 import { useAuth } from "../context/AuthContext";
+import { getNextUnlockStep, hasVerifiedPayment, isOtpVerified, isProfileComplete } from "@/lib/accessControl";
 
 export default function HomeClient() {
   const {
     userProfile,
+    hasOtpSession,
+    isProfileCompleted,
     isLoggedIn,
     flowState,
     setFlowState,
@@ -52,8 +55,18 @@ export default function HomeClient() {
   const [initialEmail, setInitialEmail] = useState("");
 
   const handleStartAuth = (emailInput?: string) => {
-    if (isLoggedIn) {
+    const nextStep = getNextUnlockStep(userProfile);
+    if (nextStep === "unlocked") {
       goToDashboard();
+      return;
+    }
+    if (nextStep === "profile") {
+      setIsProfileOpen(true);
+      return;
+    }
+    if (nextStep === "payment") {
+      setEvaluationRunId((prev) => prev + 1);
+      setIsPaymentOpen(true);
       return;
     }
     if (emailInput) {
@@ -66,8 +79,17 @@ export default function HomeClient() {
     loginSuccess(verifiedEmail);
     setIsAuthOpen(false);
 
-    if (userProfile.hasPaidAssessment) {
+    const updatedProfile: Partial<UserProfile> = {
+      ...userProfile,
+      email: (verifiedEmail || "").trim().toLowerCase(),
+      isVerified: true,
+    };
+    const nextStep = getNextUnlockStep(updatedProfile);
+    if (nextStep === "unlocked") {
       setFlowState("dashboard");
+    } else if (nextStep === "payment") {
+      setEvaluationRunId((prev) => prev + 1);
+      setIsPaymentOpen(true);
     } else {
       setIsProfileOpen(true);
     }
@@ -76,12 +98,33 @@ export default function HomeClient() {
   const handleProfileComplete = (updatedDetails: Partial<UserProfile>) => {
     completeProfile(updatedDetails);
     setIsProfileOpen(false);
+
+    const nextProfile: Partial<UserProfile> = { ...userProfile, ...updatedDetails };
+    if (!isOtpVerified(nextProfile)) {
+      setIsAuthOpen(true);
+      return;
+    }
+    if (!isProfileComplete(nextProfile)) {
+      setIsProfileOpen(true);
+      return;
+    }
+    if (hasVerifiedPayment(nextProfile)) {
+      goToDashboard();
+      return;
+    }
     setEvaluationRunId((prev) => prev + 1);
     setIsPaymentOpen(true);
   };
 
-  const handlePaymentSuccess = ({ paymentId }: { paymentId: string; amount: number }) => {
-    completePayment(paymentId);
+  const handlePaymentSuccess = ({
+    paymentId,
+    orderId,
+  }: {
+    paymentId: string;
+    orderId?: string;
+    amount: number;
+  }) => {
+    completePayment(paymentId, orderId);
     setIsPaymentOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -108,7 +151,24 @@ export default function HomeClient() {
           <Dashboard
             userProfile={userProfile}
             onLogout={logout}
-            onEditProfile={() => setIsProfileOpen(true)}
+            onEditProfile={() => {
+              if (hasOtpSession) {
+                setIsProfileOpen(true);
+              } else {
+                setIsAuthOpen(true);
+              }
+            }}
+            onRequestAuth={() => setIsAuthOpen(true)}
+            onRequestPayment={() => {
+              if (!hasOtpSession) {
+                setIsAuthOpen(true);
+              } else if (!isProfileCompleted) {
+                setIsProfileOpen(true);
+              } else {
+                setEvaluationRunId((prev) => prev + 1);
+                setIsPaymentOpen(true);
+              }
+            }}
             onGoHome={goToHome}
           />
         ) : (
@@ -150,15 +210,16 @@ export default function HomeClient() {
       />
 
       <ProfileModal
-        isOpen={isProfileOpen}
+        isOpen={isProfileOpen && hasOtpSession}
         onClose={() => setIsProfileOpen(false)}
         email={userProfile.email || initialEmail}
         mobile={userProfile.mobile || ""}
+        initialProfile={userProfile}
         onComplete={handleProfileComplete}
       />
 
       <PaymentModal
-        isOpen={isPaymentOpen}
+        isOpen={isPaymentOpen && hasOtpSession && isProfileCompleted}
         onClose={() => setIsPaymentOpen(false)}
         userProfile={userProfile}
         evaluationRunId={evaluationRunId}

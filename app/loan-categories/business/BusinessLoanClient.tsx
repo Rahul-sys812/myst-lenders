@@ -42,7 +42,7 @@ export default function BusinessLoanClient() {
                 Running a proprietorship, partnership, or private limited enterprise? You don&apos;t need to pledge your family home or factory land to secure credit. MYST matches your GST turnover and banking cash flows with RBI-registered NBFCs and commercial banks specialized in unsecured business lending.
               </p>
 
-              <div className="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center font-mono">
+              <div className="grid grid-cols-3 gap-4 p-4 rounded-lg bg-slate-50 border border-slate-200 text-center font-mono">
                 <div>
                   <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
                     INTEREST RATE
@@ -73,7 +73,7 @@ export default function BusinessLoanClient() {
                 {isLoggedIn ? (
                   <button
                     onClick={goToDashboard}
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer overflow-hidden"
+                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-lg font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer overflow-hidden"
                   >
                     <span className="relative z-10">Check MSME Offers (Dashboard)</span>
                     <ArrowRight
@@ -84,7 +84,7 @@ export default function BusinessLoanClient() {
                 ) : (
                   <Link
                     href="/#home"
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 overflow-hidden"
+                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-lg font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 overflow-hidden"
                   >
                     <span className="relative z-10">Check MSME Approval Odds (₹99)</span>
                     <ArrowRight
@@ -97,7 +97,7 @@ export default function BusinessLoanClient() {
             </div>
 
             <div className="lg:col-span-5 relative">
-              <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-2xl relative bg-gray-900">
+              <div className="rounded-xl overflow-hidden border border-slate-200 shadow-2xl relative bg-gray-900">
                 <Image
                   src="/images/loan-business.jpg"
                   alt="Collateral-free MSME and self-employed business loans up to ₹1.5 Crores in India"
@@ -110,9 +110,9 @@ export default function BusinessLoanClient() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8 border-t border-gray-100">
-            <div className="p-8 rounded-3xl bg-slate-50 border border-slate-200 space-y-5">
+            <div className="p-8 rounded-xl bg-slate-50 border border-slate-200 space-y-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-2xs">
+                <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-2xs">
                   <Clock size={20} />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900">Eligibility Criteria</h3>
@@ -145,9 +145,9 @@ export default function BusinessLoanClient() {
               </ul>
             </div>
 
-            <div className="p-8 rounded-3xl bg-slate-50 border border-slate-200 space-y-5">
+            <div className="p-8 rounded-xl bg-slate-50 border border-slate-200 space-y-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-2xs">
+                <div className="w-10 h-10 rounded-lg bg-white border border-slate-200 text-slate-800 flex items-center justify-center shadow-2xs">
                   <FileText size={20} />
                 </div>
                 <h3 className="text-xl font-bold text-gray-900">Required Documents</h3>

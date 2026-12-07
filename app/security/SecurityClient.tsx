@@ -23,8 +23,8 @@ export default function SecurityClient() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <StaggerGrid className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <StaggerItem>
-              <div className="h-full p-6 rounded-2xl bg-slate-50 border border-slate-200/90 text-center space-y-2 hover:shadow-lg transition-all">
-                <div className="w-12 h-12 rounded-xl bg-emerald-50/80 border border-emerald-200/75 text-emerald-600 flex items-center justify-center mx-auto">
+              <div className="h-full p-6 rounded-lg bg-slate-50 border border-slate-200/90 text-center space-y-2 hover:shadow-lg transition-all">
+                <div className="w-12 h-12 rounded-lg bg-emerald-50/80 border border-emerald-200/75 text-emerald-600 flex items-center justify-center mx-auto">
                   <Lock size={22} />
                 </div>
                 <h2 className="text-sm font-extrabold text-gray-900">256-Bit TLS 1.3</h2>
@@ -35,8 +35,8 @@ export default function SecurityClient() {
             </StaggerItem>
 
             <StaggerItem>
-              <div className="h-full p-6 rounded-2xl bg-slate-50 border border-slate-200/90 text-center space-y-2 hover:shadow-lg transition-all">
-                <div className="w-12 h-12 rounded-xl bg-sky-50/80 border border-sky-200/75 text-sky-600 flex items-center justify-center mx-auto">
+              <div className="h-full p-6 rounded-lg bg-slate-50 border border-slate-200/90 text-center space-y-2 hover:shadow-lg transition-all">
+                <div className="w-12 h-12 rounded-lg bg-sky-50/80 border border-sky-200/75 text-sky-600 flex items-center justify-center mx-auto">
                   <ShieldCheck size={22} />
                 </div>
                 <h2 className="text-sm font-extrabold text-gray-900">PCI-DSS Level 1</h2>
@@ -47,8 +47,8 @@ export default function SecurityClient() {
             </StaggerItem>
 
             <StaggerItem>
-              <div className="h-full p-6 rounded-2xl bg-slate-50 border border-slate-200/90 text-center space-y-2 hover:shadow-lg transition-all">
-                <div className="w-12 h-12 rounded-xl bg-teal-50/80 border border-teal-200/75 text-teal-600 flex items-center justify-center mx-auto">
+              <div className="h-full p-6 rounded-lg bg-slate-50 border border-slate-200/90 text-center space-y-2 hover:shadow-lg transition-all">
+                <div className="w-12 h-12 rounded-lg bg-teal-50/80 border border-teal-200/75 text-teal-600 flex items-center justify-center mx-auto">
                   <EyeOff size={22} />
                 </div>
                 <h2 className="text-sm font-extrabold text-gray-900">Zero Data Selling</h2>
@@ -74,7 +74,7 @@ export default function SecurityClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-emerald-50/80 border border-emerald-200/75 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-emerald-50/80 border border-emerald-200/75 text-emerald-600 flex items-center justify-center flex-shrink-0">
                   <Key size={18} />
                 </span>
                 <span>1. Cryptographic Encryption Protocols</span>
@@ -86,7 +86,7 @@ export default function SecurityClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-sky-50/80 border border-sky-200/75 text-sky-600 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-sky-50/80 border border-sky-200/75 text-sky-600 flex items-center justify-center flex-shrink-0">
                   <Server size={18} />
                 </span>
                 <span>2. Server Isolation &amp; Tier-4 Indian Data Centers</span>
@@ -98,7 +98,7 @@ export default function SecurityClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-teal-50/80 border border-teal-200/75 text-teal-600 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-teal-50/80 border border-teal-200/75 text-teal-600 flex items-center justify-center flex-shrink-0">
                   <Award size={18} />
                 </span>
                 <span>3. Secure Payment Infrastructure (Razorpay)</span>

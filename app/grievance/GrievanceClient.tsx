@@ -21,8 +21,8 @@ export default function GrievanceClient() {
 
       <section className="py-16 lg:py-24 bg-white relative">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <ScrollReveal className="p-8 rounded-3xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-6 shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-50/85 border border-emerald-200/80 text-emerald-700 flex items-center justify-center flex-shrink-0 shadow-2xs">
+          <ScrollReveal className="p-8 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-6 shadow-sm">
+            <div className="w-16 h-16 rounded-lg bg-emerald-50/85 border border-emerald-200/80 text-emerald-700 flex items-center justify-center flex-shrink-0 shadow-2xs">
               <ShieldCheck size={32} />
             </div>
             <div className="space-y-1">
@@ -47,7 +47,7 @@ export default function GrievanceClient() {
             </h3>
 
             <StaggerItem>
-              <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all space-y-3">
+              <div className="p-6 rounded-lg bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="px-3 py-1 rounded-full bg-emerald-50/80 border border-emerald-200/75 text-emerald-700 text-xs font-bold uppercase font-mono">
                     LEVEL 1: CUSTOMER CARE DESK
@@ -76,7 +76,7 @@ export default function GrievanceClient() {
             </StaggerItem>
 
             <StaggerItem>
-              <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all space-y-3">
+              <div className="p-6 rounded-lg bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="px-3 py-1 rounded-full bg-sky-50/80 border border-sky-200/75 text-sky-700 text-xs font-bold uppercase font-mono">
                     LEVEL 2: GRIEVANCE REDRESSAL OFFICER
@@ -91,7 +91,7 @@ export default function GrievanceClient() {
                 <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                   If your complaint is not resolved satisfactorily at Level 1 within 24 hours, or if your inquiry involves data privacy or compliance, you may escalate to our Grievance Officer:
                 </p>
-                <div className="p-4 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm font-mono space-y-1.5 text-gray-800">
+                <div className="p-4 rounded-lg bg-white border border-gray-200 text-xs sm:text-sm font-mono space-y-1.5 text-gray-800">
                   <p><strong>Name:</strong> Mr. Raghavan Nair</p>
                   <p><strong>Designation:</strong> Head of Regulatory Compliance &amp; Grievance Officer</p>
                   <p><strong>Entity:</strong> MYST Technologies Pvt. Ltd.</p>
@@ -104,7 +104,7 @@ export default function GrievanceClient() {
             </StaggerItem>
 
             <StaggerItem>
-              <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 shadow-xs hover:shadow-md transition-all space-y-3">
+              <div className="p-6 rounded-lg bg-slate-50 border border-slate-200/90 shadow-xs hover:shadow-md transition-all space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="px-3 py-1 rounded-full bg-teal-50/80 border border-teal-200/75 text-teal-700 text-xs font-bold uppercase font-mono">
                     LEVEL 3: RBI OMBUDSMAN (RESERVE BANK OF INDIA)

@@ -42,7 +42,7 @@ export default function InstantCashLoanClient() {
                 Facing an unexpected medical hospital bill, school admission deadline, or vehicle repair expense? Avoid dodgy Chinese loan apps that blackmail users. MYST matches you exclusively with licensed, RBI-registered micro-lending NBFCs (like MoneyView, KreditBee, Cashe, Navi) with transparent APRs and bank-grade security.
               </p>
 
-              <div className="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center font-mono">
+              <div className="grid grid-cols-3 gap-4 p-4 rounded-lg bg-slate-50 border border-slate-200 text-center font-mono">
                 <div>
                   <span className="text-[10px] text-slate-500 uppercase tracking-wider block">
                     INTEREST RATE
@@ -69,7 +69,7 @@ export default function InstantCashLoanClient() {
                 {isLoggedIn ? (
                   <button
                     onClick={goToDashboard}
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer overflow-hidden"
+                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-lg font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 cursor-pointer overflow-hidden"
                   >
                     <span className="relative z-10">Check Instant Offers (Dashboard)</span>
                     <ArrowRight
@@ -80,7 +80,7 @@ export default function InstantCashLoanClient() {
                 ) : (
                   <Link
                     href="/#home"
-                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 overflow-hidden"
+                    className="btn-shine group relative inline-flex items-center gap-2 px-8 py-4 rounded-lg font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_18px_rgba(26,122,60,0.35)] hover:shadow-[0_6px_26px_rgba(26,122,60,0.48)] ring-1 ring-white/20 transition-all transform hover:-translate-y-0.5 active:scale-95 overflow-hidden"
                   >
                     <span className="relative z-10">Check Instant Eligibility (₹99)</span>
                     <ArrowRight
@@ -93,7 +93,7 @@ export default function InstantCashLoanClient() {
             </div>
 
             <div className="lg:col-span-5 relative">
-              <div className="rounded-3xl overflow-hidden border border-slate-200 shadow-2xl relative bg-gray-900">
+              <div className="rounded-xl overflow-hidden border border-slate-200 shadow-2xl relative bg-gray-900">
                 <Image
                   src="/images/loan-instant.jpg"
                   alt="Instant digital micro-loans up to ₹1.5 Lakhs with 10-minute transfer via RBI-registered NBFCs"

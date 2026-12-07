@@ -124,10 +124,10 @@ export default function WhyChooseMyst({ onStart }: WhyChooseMystProps) {
               <motion.div
                 whileHover={{ y: -5 }}
                 transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                className={`relative h-full p-6 rounded-2xl bg-white border border-slate-200/90 ${card.hoverBorder} hover:shadow-xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] transition-shadow duration-300 group overflow-hidden`}
+                className={`relative h-full p-6 rounded-lg bg-white border border-slate-200/90 ${card.hoverBorder} hover:shadow-xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] transition-shadow duration-300 group overflow-hidden`}
               >
                 <div className="flex justify-between items-start mb-4">
-                  <div className={`w-12 h-12 rounded-xl border flex items-center justify-center group-hover:scale-105 transition-all duration-300 shadow-2xs ${card.iconColor}`}>
+                  <div className={`w-12 h-12 rounded-lg border flex items-center justify-center group-hover:scale-105 transition-all duration-300 shadow-2xs ${card.iconColor}`}>
                     {card.icon}
                   </div>
                   <span className={`text-[10px] font-mono font-bold uppercase tracking-widest border px-2.5 py-1 rounded-full ${card.badgeColor}`}>
@@ -142,7 +142,7 @@ export default function WhyChooseMyst({ onStart }: WhyChooseMystProps) {
         </StaggerGrid>
 
         {/* Comparison Table with Scroll Reveal */}
-        <ScrollReveal className="rounded-2xl bg-white border border-slate-200/90 shadow-[0_6px_30px_-6px_rgba(0,0,0,0.08)] overflow-hidden mb-14">
+        <ScrollReveal className="rounded-lg bg-white border border-slate-200/90 shadow-[0_6px_30px_-6px_rgba(0,0,0,0.08)] overflow-hidden mb-14">
           <div className="px-6 sm:px-8 py-5 border-b border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
               <span className="text-[11px] font-mono text-slate-600 uppercase tracking-wider block font-bold">

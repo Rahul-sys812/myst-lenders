@@ -161,7 +161,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
         <ScrollReveal className={`grid grid-cols-1 lg:grid-cols-12 gap-10 items-start ${showMap ? "mb-16" : ""}`}>
           
           {/* Left Column: Interactive Contact Form with High-End Depth */}
-          <div className="lg:col-span-7 bg-white rounded-3xl p-8 sm:p-10 border border-slate-200/90 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.12)]">
+          <div className="lg:col-span-7 bg-white rounded-xl p-8 sm:p-10 border border-slate-200/90 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.12)]">
             <div className="space-y-2 mb-6">
               <h3 className="text-2xl font-black text-slate-950">
                 Send Us an Official Inquiry
@@ -172,7 +172,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
             </div>
 
             {isSubmitted ? (
-              <div className="p-8 rounded-2xl bg-green-50 border border-green-200 text-center space-y-4 animate-in fade-in duration-300">
+              <div className="p-8 rounded-lg bg-green-50 border border-green-200 text-center space-y-4 animate-in fade-in duration-300">
                 <div className="w-16 h-16 rounded-full bg-green-600 text-white flex items-center justify-center mx-auto shadow-md">
                   <CheckCircle2 size={32} />
                 </div>
@@ -185,7 +185,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                 </p>
                 <button
                   onClick={() => setIsSubmitted(false)}
-                  className="px-6 py-2.5 rounded-xl bg-[#1a7a3c] text-white text-xs font-bold shadow-xs hover:brightness-105"
+                  className="px-6 py-2.5 rounded-lg bg-[#1a7a3c] text-white text-xs font-bold shadow-xs hover:brightness-105"
                 >
                   Send Another Inquiry
                 </button>
@@ -208,7 +208,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                         if (fieldErrors.fullName) setFieldErrors((prev) => ({ ...prev, fullName: "" }));
                       }}
                       placeholder="Enter your full name..."
-                      className={`w-full px-4 py-3 rounded-xl bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all ${
+                      className={`w-full px-4 py-3 rounded-lg bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all ${
                         fieldErrors.fullName ? "border-red-500 focus:border-red-500" : "border-gray-200 focus:border-[#1a7a3c]"
                       }`}
                     />
@@ -264,7 +264,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                         if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: "" }));
                       }}
                       placeholder="Enter your email address..."
-                      className={`w-full px-4 py-3 rounded-xl bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all ${
+                      className={`w-full px-4 py-3 rounded-lg bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all ${
                         fieldErrors.email ? "border-red-500 focus:border-red-500" : "border-gray-200 focus:border-[#1a7a3c]"
                       }`}
                     />
@@ -285,7 +285,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                         setFormData({ ...formData, loanType: e.target.value });
                         if (fieldErrors.loanType) setFieldErrors((prev) => ({ ...prev, loanType: "" }));
                       }}
-                      className={`w-full px-4 py-3 rounded-xl bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all ${
+                      className={`w-full px-4 py-3 rounded-lg bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all ${
                         fieldErrors.loanType ? "border-red-500 focus:border-red-500" : "border-gray-200 focus:border-[#1a7a3c]"
                       }`}
                     >
@@ -317,7 +317,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                       if (fieldErrors.amount) setFieldErrors((prev) => ({ ...prev, amount: "" }));
                     }}
                     placeholder="Enter expected loan amount (e.g. ₹5,00,000)..."
-                    className={`w-full px-4 py-3 rounded-xl bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all ${
+                    className={`w-full px-4 py-3 rounded-lg bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all ${
                       fieldErrors.amount ? "border-red-500 focus:border-red-500" : "border-gray-200 focus:border-[#1a7a3c]"
                     }`}
                   />
@@ -341,7 +341,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                       if (fieldErrors.message) setFieldErrors((prev) => ({ ...prev, message: "" }));
                     }}
                     placeholder="Enter your message or loan query (min 10 characters)..."
-                    className={`w-full px-4 py-3 rounded-xl bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all resize-none ${
+                    className={`w-full px-4 py-3 rounded-lg bg-gray-50 border text-gray-900 text-sm focus:bg-white outline-none transition-all resize-none ${
                       fieldErrors.message ? "border-red-500 focus:border-red-500" : "border-gray-200 focus:border-[#1a7a3c]"
                     }`}
                   />
@@ -358,7 +358,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className="btn-shine group relative w-full py-3.5 px-6 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden"
+                  className="btn-shine group relative w-full py-3.5 px-6 rounded-lg font-bold text-sm text-white bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all flex items-center justify-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden"
                 >
                   {isLoading ? (
                     <span>Submitting Inquiry...</span>
@@ -377,7 +377,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
           <div className="lg:col-span-5 space-y-6">
             
             {/* Quick Contact Card */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-slate-950 text-white shadow-xl border border-slate-800 space-y-6">
+            <div className="p-6 sm:p-8 rounded-xl bg-slate-950 text-white shadow-xl border border-slate-800 space-y-6">
               <div>
                 <span className="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold">
                   Direct Support Line
@@ -391,9 +391,9 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
               <div className="space-y-4 text-xs sm:text-sm">
                 <a
                   href="tel:+919467101648"
-                  className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+                  className="flex items-center gap-4 p-3 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-white/10 text-slate-200 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-white/10 text-slate-200 flex items-center justify-center flex-shrink-0">
                     <Phone size={18} />
                   </div>
                   <div>
@@ -406,9 +406,9 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
                   href="https://wa.me/919467101648?text=Hi%20MYST,%20I%20need%20assistance%20with%20loan%20discovery"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+                  className="flex items-center gap-4 p-3 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-white/10 text-slate-200 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-white/10 text-slate-200 flex items-center justify-center flex-shrink-0">
                     <FaWhatsapp size={20} />
                   </div>
                   <div>
@@ -419,9 +419,9 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
 
                 <a
                   href="mailto:contact@mystmoney.in"
-                  className="flex items-center gap-4 p-3 rounded-2xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
+                  className="flex items-center gap-4 p-3 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-white/10 text-slate-200 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-white/10 text-slate-200 flex items-center justify-center flex-shrink-0">
                     <Mail size={18} />
                   </div>
                   <div>
@@ -438,14 +438,14 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
             </div>
 
             {/* Registered Address */}
-            <div className="p-6 rounded-3xl bg-white border border-gray-200/80 shadow-md space-y-4">
+            <div className="p-6 rounded-xl bg-white border border-gray-200/80 shadow-md space-y-4">
               <h3 className="text-base font-extrabold text-slate-950 flex items-center gap-2">
                 <MapPin size={18} className="text-[#1a7a3c]" />
                 Registered Address
               </h3>
 
               <div className="space-y-3 text-xs text-slate-800 font-medium">
-                <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-100 leading-relaxed">
+                <div className="p-3.5 rounded-lg bg-gray-50 border border-gray-100 leading-relaxed">
                   <strong className="block text-slate-950 font-extrabold mb-1">MYST Money Office:</strong>
                   167, Rattakhera, PO Kuttabadh, Sirsa, Haryana, 125055, India
                 </div>
@@ -458,7 +458,7 @@ export default function ContactSection({ showMap = true }: ContactSectionProps) 
 
         {/* FULL WIDTH INTERACTIVE MAP (Only shown when showMap is true) */}
         {showMap && (
-          <div className="rounded-3xl overflow-hidden border border-gray-200/90 shadow-2xl bg-white">
+          <div className="rounded-xl overflow-hidden border border-gray-200/90 shadow-2xl bg-white">
             <div className="p-4 sm:p-5 bg-gray-900 text-white flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg bg-green-500/20 text-green-400 flex items-center justify-center">

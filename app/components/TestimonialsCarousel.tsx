@@ -113,7 +113,7 @@ export default function TestimonialsCarousel() {
           <div
             onMouseEnter={() => setIsAutoPlaying(false)}
             onMouseLeave={() => setIsAutoPlaying(true)}
-            className="rounded-3xl bg-white border border-slate-200/90 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.12)] overflow-hidden transition-all duration-500 relative hover:border-slate-300 hover:shadow-2xl"
+            className="rounded-xl bg-white border border-slate-200/90 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.12)] overflow-hidden transition-all duration-500 relative hover:border-slate-300 hover:shadow-2xl"
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -126,7 +126,7 @@ export default function TestimonialsCarousel() {
                 {/* Top Bar */}
                 <div className="p-6 sm:p-7 border-b border-slate-100 bg-slate-50/80 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 rounded-xl bg-emerald-50/85 border border-emerald-200/80 text-emerald-700 font-black text-sm flex items-center justify-center shadow-2xs">
+                    <div className="w-11 h-11 rounded-lg bg-emerald-50/85 border border-emerald-200/80 text-emerald-700 font-black text-sm flex items-center justify-center shadow-2xs">
                       {current.initials}
                     </div>
                     <div>
@@ -172,7 +172,7 @@ export default function TestimonialsCarousel() {
                   {/* Bottom 3-Column Info Strip with Whisper-Soft Icon Tints */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-gray-100 font-mono text-xs">
                     
-                    <div className="p-4 rounded-xl bg-slate-50/75 border border-slate-200/85 flex items-start gap-3">
+                    <div className="p-4 rounded-lg bg-slate-50/75 border border-slate-200/85 flex items-start gap-3">
                       <div className="w-8 h-8 rounded-lg bg-sky-50/80 border border-sky-200/75 text-sky-600 flex items-center justify-center flex-shrink-0">
                         <Wallet size={15} />
                       </div>
@@ -186,7 +186,7 @@ export default function TestimonialsCarousel() {
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-slate-50/75 border border-slate-200/85 flex items-start gap-3">
+                    <div className="p-4 rounded-lg bg-slate-50/75 border border-slate-200/85 flex items-start gap-3">
                       <div className="w-8 h-8 rounded-lg bg-emerald-50/80 border border-emerald-200/75 text-emerald-600 flex items-center justify-center flex-shrink-0">
                         <Landmark size={15} />
                       </div>
@@ -200,7 +200,7 @@ export default function TestimonialsCarousel() {
                       </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-slate-50/75 border border-slate-200/85 flex items-start gap-3">
+                    <div className="p-4 rounded-lg bg-slate-50/75 border border-slate-200/85 flex items-start gap-3">
                       <div className="w-8 h-8 rounded-lg bg-teal-50/80 border border-teal-200/75 text-teal-600 flex items-center justify-center flex-shrink-0">
                         <Sparkles size={15} />
                       </div>
@@ -247,14 +247,14 @@ export default function TestimonialsCarousel() {
             <div className="flex items-center gap-3">
               <button
                 onClick={prevSlide}
-                className="w-11 h-11 rounded-xl bg-white border border-gray-200 text-gray-700 hover:text-emerald-700 hover:border-emerald-500 hover:shadow-md flex items-center justify-center transition-all active:scale-95 shadow-sm"
+                className="w-11 h-11 rounded-lg bg-white border border-gray-200 text-gray-700 hover:text-emerald-700 hover:border-emerald-500 hover:shadow-md flex items-center justify-center transition-all active:scale-95 shadow-sm"
                 aria-label="Previous testimonial"
               >
                 <ChevronLeft size={20} />
               </button>
               <button
                 onClick={nextSlide}
-                className="w-11 h-11 rounded-xl bg-white border border-gray-200 text-gray-700 hover:text-emerald-700 hover:border-emerald-500 hover:shadow-md flex items-center justify-center transition-all active:scale-95 shadow-sm"
+                className="w-11 h-11 rounded-lg bg-white border border-gray-200 text-gray-700 hover:text-emerald-700 hover:border-emerald-500 hover:shadow-md flex items-center justify-center transition-all active:scale-95 shadow-sm"
                 aria-label="Next testimonial"
               >
                 <ChevronRight size={20} />

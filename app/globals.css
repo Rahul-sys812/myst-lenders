@@ -176,7 +176,7 @@ html {
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: 10px;
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -213,7 +213,7 @@ html {
   width: 100%;
   padding: 12px 14px;
   border: 1.5px solid #e2e8f0;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 0.9375rem;
   outline: none;
   transition: all 0.2s;
@@ -228,7 +228,7 @@ html {
 /* Employment card */
 .emp-card {
   border: 2px solid #e2e8f0;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 16px 12px;
   display: flex;
   flex-direction: column;
@@ -269,7 +269,7 @@ html {
 /* Hero phone mockup */
 .phone-mockup {
   background: white;
-  border-radius: 36px;
+  border-radius: 16px;
   box-shadow: 0 25px 60px rgba(0,0,0,0.2), 0 0 0 2px rgba(0,0,0,0.08);
   overflow: hidden;
   position: relative;
@@ -282,7 +282,7 @@ html {
   width: 120px;
   height: 28px;
   background: #111;
-  border-radius: 0 0 18px 18px;
+  border-radius: 0 0 10px 10px;
   z-index: 10;
 }
 
@@ -292,7 +292,7 @@ html {
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 0.875rem;
   font-weight: 500;
@@ -317,7 +317,7 @@ html {
   gap: 6px;
   padding: 6px 14px;
   background: rgba(255,255,255,0.1);
-  border-radius: 20px;
+  border-radius: 10px;
   font-size: 0.8125rem;
   color: rgba(255,255,255,0.9);
   border: 1px solid rgba(255,255,255,0.2);

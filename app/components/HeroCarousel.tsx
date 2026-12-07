@@ -140,7 +140,7 @@ export default function HeroCarousel({ onStart }: HeroCarouselProps) {
                   <div className="flex flex-wrap items-center gap-3.5 pt-2">
                     <button
                       onClick={onStart}
-                      className="btn-shine px-6 py-3.5 rounded-xl bg-white text-gray-950 font-extrabold text-sm shadow-xl hover:bg-gray-100 transition-all flex items-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0"
+                      className="btn-shine px-6 py-3.5 rounded-lg bg-white text-gray-950 font-extrabold text-sm shadow-xl hover:bg-gray-100 transition-all flex items-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0"
                     >
                       <span>{banner.primaryCta}</span>
                       <FaArrowRightLong size={14} />
@@ -148,7 +148,7 @@ export default function HeroCarousel({ onStart }: HeroCarouselProps) {
 
                     <a
                       href="#loan-categories"
-                      className="px-5 py-3.5 rounded-xl bg-white/10 border border-white/20 text-white font-semibold text-sm hover:bg-white/20 transition-all backdrop-blur-sm"
+                      className="px-5 py-3.5 rounded-lg bg-white/10 border border-white/20 text-white font-semibold text-sm hover:bg-white/20 transition-all backdrop-blur-sm"
                     >
                       {banner.secondaryCta}
                     </a>
@@ -160,7 +160,7 @@ export default function HeroCarousel({ onStart }: HeroCarouselProps) {
                   {banner.highlights.map((h, i) => (
                     <div
                       key={i}
-                      className="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md flex items-center justify-between gap-4 shadow-sm"
+                      className="p-4 rounded-lg bg-white/10 border border-white/15 backdrop-blur-md flex items-center justify-between gap-4 shadow-sm"
                     >
                       <div>
                         <span className="text-[11px] uppercase tracking-wider text-white/70 font-semibold block">
@@ -170,7 +170,7 @@ export default function HeroCarousel({ onStart }: HeroCarouselProps) {
                           {h.value}
                         </span>
                       </div>
-                      <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center text-emerald-300 flex-shrink-0">
+                      <div className="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center text-emerald-300 flex-shrink-0">
                         <CheckCircle2 size={20} />
                       </div>
                     </div>

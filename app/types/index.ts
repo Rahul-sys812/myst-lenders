@@ -46,6 +46,7 @@ export interface UserProfile {
   // Payment Status
   hasPaidAssessment: boolean;
   paymentId?: string;
+  paymentOrderId?: string;
   paymentDate?: string;
 }
 

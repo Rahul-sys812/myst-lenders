@@ -85,19 +85,14 @@ export default function AboutClient() {
             </div>
 
             <div className="lg:col-span-5 relative">
-              <div className="rounded-3xl overflow-hidden border border-slate-200/90 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.12)] relative bg-gray-900 group">
+              <div className="rounded-xl overflow-hidden border border-slate-200/90 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.12)] relative bg-white group">
                 <Image
                   src="/images/about-mission-vision.jpg"
                   alt="MYST Money mission, vision and algorithmic RBI lender discovery architecture"
                   width={1200}
                   height={675}
-                  className="object-cover w-full h-auto group-hover:scale-105 transition-transform duration-700"
+                  className="object-cover w-full h-auto group-hover:scale-[1.03] transition-transform duration-700"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-gray-950/80 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-4 left-6 right-6 text-white text-xs font-mono">
-                  <span className="text-emerald-400 font-bold block">{"// SYSTEM ARCHITECTURE"}</span>
-                  <span>RBI Trust Monument • Algorithmic Alignment</span>
-                </div>
               </div>
             </div>
           </div>
@@ -117,9 +112,9 @@ export default function AboutClient() {
 
           <StaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <StaggerItem>
-              <div className="h-full p-8 rounded-3xl bg-white border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-6 group hover:-translate-y-1">
+              <div className="h-full p-8 rounded-xl bg-white border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-6 group hover:-translate-y-1">
                 <div className="space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-emerald-50/75 border border-emerald-200/75 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                  <div className="w-14 h-14 rounded-lg bg-emerald-50/75 border border-emerald-200/75 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
                     <Target size={28} />
                   </div>
                   <h3 className="text-2xl font-bold text-gray-900">Our Mission</h3>
@@ -136,9 +131,9 @@ export default function AboutClient() {
             </StaggerItem>
 
             <StaggerItem>
-              <div className="h-full p-8 rounded-3xl bg-white border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-6 group hover:-translate-y-1">
+              <div className="h-full p-8 rounded-xl bg-white border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-6 group hover:-translate-y-1">
                 <div className="space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-sky-50/75 border border-sky-200/75 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                  <div className="w-14 h-14 rounded-lg bg-sky-50/75 border border-sky-200/75 text-sky-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
                     <Eye size={28} />
                   </div>
                   <h3 className="text-2xl font-bold text-gray-900">Our Vision</h3>
@@ -155,9 +150,9 @@ export default function AboutClient() {
             </StaggerItem>
 
             <StaggerItem>
-              <div className="h-full p-8 rounded-3xl bg-white border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-6 group hover:-translate-y-1">
+              <div className="h-full p-8 rounded-xl bg-white border border-slate-200/90 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col justify-between space-y-6 group hover:-translate-y-1">
                 <div className="space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-teal-50/75 border border-teal-200/75 text-teal-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                  <div className="w-14 h-14 rounded-lg bg-teal-50/75 border border-teal-200/75 text-teal-600 flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
                     <Gem size={28} />
                   </div>
                   <h3 className="text-2xl font-bold text-gray-900">Core Values</h3>

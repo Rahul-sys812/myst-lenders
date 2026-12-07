@@ -37,7 +37,7 @@ export default function FaqSection() {
             return (
               <div
                 key={faq.q}
-                className={`border rounded-2xl overflow-hidden transition-all bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md ${
+                className={`border rounded-lg overflow-hidden transition-all bg-white shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-md ${
                   isOpen ? "border-emerald-200/90 shadow-md" : "border-slate-200/90"
                 }`}
               >
@@ -49,7 +49,7 @@ export default function FaqSection() {
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span
-                      className={`w-8 h-8 rounded-xl border font-mono text-xs font-black flex items-center justify-center flex-shrink-0 transition-colors ${badgeStyle}`}
+                      className={`w-8 h-8 rounded-lg border font-mono text-xs font-black flex items-center justify-center flex-shrink-0 transition-colors ${badgeStyle}`}
                     >
                       {numLabel}
                     </span>

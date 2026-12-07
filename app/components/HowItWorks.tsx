@@ -97,12 +97,12 @@ export default function HowItWorks({ onStartAuth }: HowItWorksProps) {
                 <motion.div
                   whileHover={{ y: -6 }}
                   transition={{ type: "spring", stiffness: 320, damping: 24 }}
-                  className={`relative h-full bg-white p-7 rounded-3xl border border-slate-200/90 ${theme.cardHoverBorder} shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-xl transition-shadow duration-300 group overflow-hidden`}
+                  className={`relative h-full bg-white p-7 rounded-xl border border-slate-200/90 ${theme.cardHoverBorder} shadow-[0_4px_20px_-4px_rgba(0,0,0,0.06)] hover:shadow-xl transition-shadow duration-300 group overflow-hidden`}
                 >
                   {/* Step Icon Container & Soft Step Numeral */}
                   <div className="flex items-start justify-between mb-6">
                     <div
-                      className={`w-13 h-13 rounded-2xl border ${theme.iconBg} ${theme.iconBorder} ${theme.iconText} ${item.hoverBoxClass} flex items-center justify-center shadow-2xs group-hover:scale-105 transition-all duration-300`}
+                      className={`w-13 h-13 rounded-lg border ${theme.iconBg} ${theme.iconBorder} ${theme.iconText} ${item.hoverBoxClass} flex items-center justify-center shadow-2xs group-hover:scale-105 transition-all duration-300`}
                     >
                       <Icon size={24} strokeWidth={2} />
                     </div>
@@ -141,7 +141,7 @@ export default function HowItWorks({ onStartAuth }: HowItWorksProps) {
             onClick={handleAuth}
             whileHover={{ scale: 1.03, y: -2 }}
             whileTap={{ scale: 0.97 }}
-            className="btn-shine group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-xl text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_6px_22px_rgba(26,122,60,0.45)] hover:shadow-[0_10px_28px_rgba(26,122,60,0.6)] ring-1 ring-white/25 transition-all cursor-pointer overflow-hidden"
+            className="btn-shine group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-lg text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_6px_22px_rgba(26,122,60,0.45)] hover:shadow-[0_10px_28px_rgba(26,122,60,0.6)] ring-1 ring-white/25 transition-all cursor-pointer overflow-hidden"
           >
             <span className="relative z-10">Start Your Match Now</span>
             <motion.span

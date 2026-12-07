@@ -1,9 +1,16 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { UserProfile, FlowState } from "../types";
 import { MotionProvider } from "../components/MotionPrimitives";
+import {
+  hasVerifiedPayment,
+  isAssessmentUnlocked,
+  isOtpVerified,
+  isProfileComplete,
+  sanitizeStoredProfile,
+} from "@/lib/accessControl";
 
 export const defaultUserProfile: UserProfile = {
   email: "",
@@ -27,6 +34,9 @@ export const defaultUserProfile: UserProfile = {
 interface AuthContextType {
   userProfile: Partial<UserProfile>;
   setUserProfile: React.Dispatch<React.SetStateAction<Partial<UserProfile>>>;
+  hasOtpSession: boolean;
+  isProfileCompleted: boolean;
+  hasPaymentCompleted: boolean;
   isLoggedIn: boolean;
   flowState: FlowState;
   setFlowState: (flow: FlowState) => void;
@@ -34,7 +44,7 @@ interface AuthContextType {
   goToDashboard: () => void;
   loginSuccess: (verifiedEmail: string) => void;
   completeProfile: (updatedDetails: Partial<UserProfile>) => void;
-  completePayment: (paymentId: string) => void;
+  completePayment: (paymentId: string, orderId?: string) => void;
   logout: () => void;
   isInitialized: boolean;
 }
@@ -46,6 +56,7 @@ const STORAGE_KEY_FLOW = "myst_flow_state";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [userProfile, setUserProfile] = useState<Partial<UserProfile>>(defaultUserProfile);
+  const latestProfileRef = useRef<Partial<UserProfile>>(defaultUserProfile);
   const [flowState, setFlowStateState] = useState<FlowState>("landing");
   const [isInitialized, setIsInitialized] = useState(false);
   const router = useRouter();
@@ -57,21 +68,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const storedProfile = localStorage.getItem(STORAGE_KEY_PROFILE);
       const storedFlow = localStorage.getItem(STORAGE_KEY_FLOW);
 
+      let loadedProfile: Partial<UserProfile> = { ...defaultUserProfile };
       if (storedProfile) {
         const parsed = JSON.parse(storedProfile);
-        setUserProfile((prev) => ({ ...prev, ...parsed }));
+        loadedProfile = sanitizeStoredProfile(parsed, defaultUserProfile);
+        latestProfileRef.current = loadedProfile;
+        setUserProfile(loadedProfile);
       }
+
+      const unlocked = isAssessmentUnlocked(loadedProfile);
 
       // Check URL query parameters (e.g. ?view=dashboard)
       if (typeof window !== "undefined") {
         const params = new URLSearchParams(window.location.search);
         const view = params.get("view");
-        if (view === "dashboard") {
+        if (view === "dashboard" && unlocked) {
           setFlowStateState("dashboard");
         } else if (view === "landing" || view === "home") {
           setFlowStateState("landing");
-        } else if (storedFlow === "dashboard") {
+        } else if (storedFlow === "dashboard" && unlocked) {
           setFlowStateState("dashboard");
+        } else {
+          setFlowStateState("landing");
+          if (view === "dashboard") {
+            window.history.replaceState(null, "", window.location.pathname || "/");
+          }
+          if (storedFlow === "dashboard") {
+            localStorage.removeItem(STORAGE_KEY_FLOW);
+          }
         }
       }
     } catch (e) {
@@ -81,42 +105,62 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Save flowState to state and storage
+  // Save flowState to state and storage (dashboard strictly gated behind OTP + Profile + ₹99 Payment)
   const setFlowState = useCallback((flow: FlowState) => {
-    setFlowStateState(flow);
+    const targetFlow: FlowState =
+      flow === "dashboard" && !isAssessmentUnlocked(latestProfileRef.current) ? "landing" : flow;
+    setFlowStateState(targetFlow);
     try {
-      localStorage.setItem(STORAGE_KEY_FLOW, flow);
+      localStorage.setItem(STORAGE_KEY_FLOW, targetFlow);
     } catch { }
   }, []);
 
-  // Sync userProfile to localStorage whenever it changes after initialization
+  // Sync userProfile to localStorage and ref whenever it changes
   const saveProfile = useCallback((profile: Partial<UserProfile>) => {
+    latestProfileRef.current = profile;
     try {
       localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
     } catch { }
   }, []);
 
-  // Compute login status (primary auth via verified email, backward compatible with existing mobile sessions)
-  const isLoggedIn = Boolean(
-    userProfile?.hasPaidAssessment ||
-    (userProfile?.isVerified && (userProfile?.email || userProfile?.mobile))
-  );
+  const hasOtpSession = isOtpVerified(userProfile);
+  const isProfileCompleted = isProfileComplete(userProfile);
+  const hasPaymentCompleted = hasVerifiedPayment(userProfile);
+
+  // Strict unlock status: requires verified email OTP + complete profile KYC + verified ₹99 payment
+  const isLoggedIn = hasOtpSession && isProfileCompleted && hasPaymentCompleted;
 
   // Navigation helpers
   const goToHome = useCallback(() => {
     setFlowState("landing");
-    if (pathname === "/") {
+    if (pathname !== "/") {
+      router.push("/");
+    } else {
       if (typeof window !== "undefined") {
         window.history.replaceState(null, "", "/");
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
-    } else {
-      router.push("/");
     }
   }, [pathname, router, setFlowState]);
 
   const goToDashboard = useCallback(() => {
-    setFlowState("dashboard");
+    if (!isAssessmentUnlocked(latestProfileRef.current)) {
+      setFlowStateState("landing");
+      try {
+        localStorage.setItem(STORAGE_KEY_FLOW, "landing");
+      } catch { }
+      if (pathname !== "/") {
+        router.push("/");
+      } else if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", "/");
+      }
+      return;
+    }
+
+    setFlowStateState("dashboard");
+    try {
+      localStorage.setItem(STORAGE_KEY_FLOW, "dashboard");
+    } catch { }
     if (pathname === "/") {
       if (typeof window !== "undefined") {
         window.history.replaceState(null, "", "/?view=dashboard");
@@ -125,51 +169,57 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } else {
       router.push("/?view=dashboard");
     }
-  }, [pathname, router, setFlowState]);
+  }, [pathname, router]);
 
   const loginSuccess = useCallback(
     (verifiedEmail: string) => {
       const normalizedEmail = (verifiedEmail || "").trim().toLowerCase();
-      setUserProfile((prev) => {
-        const updated = {
-          ...prev,
-          email: normalizedEmail,
-          isVerified: true,
-        };
-        saveProfile(updated);
-        return updated;
-      });
+      const updated: Partial<UserProfile> = {
+        ...latestProfileRef.current,
+        email: normalizedEmail,
+        isVerified: true,
+      };
+      saveProfile(updated);
+      setUserProfile(updated);
     },
     [saveProfile]
   );
 
   const completeProfile = useCallback(
     (updatedDetails: Partial<UserProfile>) => {
-      setUserProfile((prev) => {
-        const updated = {
-          ...prev,
-          ...updatedDetails,
-        };
-        saveProfile(updated);
-        return updated;
-      });
+      const updated: Partial<UserProfile> = {
+        ...latestProfileRef.current,
+        ...updatedDetails,
+      };
+      saveProfile(updated);
+      setUserProfile(updated);
     },
     [saveProfile]
   );
 
   const completePayment = useCallback(
-    (paymentId: string) => {
-      setUserProfile((prev) => {
-        const updated: Partial<UserProfile> = {
-          ...prev,
-          hasPaidAssessment: true,
-          paymentId,
-          paymentDate: new Date().toLocaleDateString("en-IN"),
-        };
-        saveProfile(updated);
-        return updated;
-      });
-      setFlowState("dashboard");
+    (paymentId: string, orderId?: string) => {
+      const cleanPaymentId = (paymentId || "").trim();
+      const current = latestProfileRef.current;
+      if (cleanPaymentId.length < 8 || !isOtpVerified(current) || !isProfileComplete(current)) {
+        return;
+      }
+      const updated: Partial<UserProfile> = {
+        ...current,
+        hasPaidAssessment: true,
+        paymentId: cleanPaymentId,
+        ...(orderId ? { paymentOrderId: orderId.trim() } : {}),
+        paymentDate: new Date().toLocaleDateString("en-IN"),
+      };
+      if (!isAssessmentUnlocked(updated)) {
+        return;
+      }
+      saveProfile(updated);
+      setUserProfile(updated);
+      setFlowStateState("dashboard");
+      try {
+        localStorage.setItem(STORAGE_KEY_FLOW, "dashboard");
+      } catch { }
       if (pathname !== "/") {
         router.push("/?view=dashboard");
       } else if (typeof window !== "undefined") {
@@ -177,7 +227,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
-    [pathname, router, saveProfile, setFlowState]
+    [pathname, router, saveProfile]
   );
 
   const logout = useCallback(() => {
@@ -185,21 +235,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem(STORAGE_KEY_PROFILE);
       localStorage.removeItem(STORAGE_KEY_FLOW);
     } catch { }
+    latestProfileRef.current = defaultUserProfile;
     setUserProfile(defaultUserProfile);
-    setFlowState("landing");
+    setFlowStateState("landing");
     if (pathname !== "/") {
       router.push("/");
     } else if (typeof window !== "undefined") {
       window.history.replaceState(null, "", "/");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-  }, [pathname, router, setFlowState]);
+  }, [pathname, router]);
 
   return (
     <AuthContext.Provider
       value={{
         userProfile,
         setUserProfile,
+        hasOtpSession,
+        isProfileCompleted,
+        hasPaymentCompleted,
         isLoggedIn,
         flowState,
         setFlowState,

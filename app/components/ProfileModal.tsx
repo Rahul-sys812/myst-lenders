@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -27,6 +27,7 @@ interface ProfileModalProps {
   onClose: () => void;
   email?: string;
   mobile?: string;
+  initialProfile?: Partial<UserProfile>;
   onComplete: (profile: Partial<UserProfile>) => void;
 }
 
@@ -44,6 +45,7 @@ export default function ProfileModal({
   onClose,
   email = "",
   mobile = "",
+  initialProfile,
   onComplete,
 }: ProfileModalProps) {
   const [step, setStep] = useState<ProfileStep>("personal");
@@ -66,6 +68,26 @@ export default function ProfileModal({
   const [city, setCity] = useState("");
   const [state, setState] = useState("Maharashtra");
   const [pincode, setPincode] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setStep("personal");
+    setErrors({});
+    if (initialProfile) {
+      setFullName(initialProfile.fullName || "");
+      setDob(initialProfile.dob || "");
+      setPanNumber(initialProfile.panNumber || "");
+      setAadhaarNumber(initialProfile.aadhaarNumber || "");
+      setEmploymentType(initialProfile.employmentType || "salaried");
+      setMonthlyIncome(initialProfile.monthlyIncome || "₹50,000 – ₹1,00,000");
+      setWorkExperience(initialProfile.workExperience || "2 – 5 Years");
+      setAddressLine1(initialProfile.addressLine1 || "");
+      setAddressLine2(initialProfile.addressLine2 || "");
+      setCity(initialProfile.city || "");
+      setState(initialProfile.state || "Maharashtra");
+      setPincode(initialProfile.pincode || "");
+    }
+  }, [isOpen, initialProfile]);
 
   if (!isOpen) return null;
 
@@ -190,54 +212,60 @@ export default function ProfileModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in-up">
-      <div className="relative w-full max-w-[430px] bg-white rounded-3xl shadow-2xl p-6 sm:p-7 border border-gray-100 overflow-hidden max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in-up">
+      <div className="relative w-full max-w-[430px] my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] bg-white rounded-xl shadow-2xl p-5 sm:p-7 border border-gray-100 flex flex-col overflow-hidden">
         
         {/* Close Button */}
         <button
+          type="button"
+          aria-label="Close profile modal"
           onClick={onClose}
-          className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors z-10"
+          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-100 transition-colors z-10 cursor-pointer"
         >
           <X size={20} />
         </button>
 
-        {/* Step Indicator Progress Bar */}
-        <div className="mb-4">
-          <div className="flex items-center justify-between text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
-            <span>
-              {step === "personal" && "Step 1 of 3"}
-              {step === "employment" && "Step 2 of 3"}
-              {step === "address" && "Step 3 of 3"}
-            </span>
-            <span className="text-green-700 font-bold">
-              {step === "personal" && "Personal Info"}
-              {step === "employment" && "Employment"}
-              {step === "address" && "Address"}
-            </span>
+        {/* Pinned Header: Step Indicator Progress Bar + MYST Logo */}
+        <div className="flex-shrink-0">
+          <div className="mb-3 pr-8">
+            <div className="flex items-center justify-between text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">
+              <span>
+                {step === "personal" && "Step 1 of 3"}
+                {step === "employment" && "Step 2 of 3"}
+                {step === "address" && "Step 3 of 3"}
+              </span>
+              <span className="text-green-700 font-bold">
+                {step === "personal" && "Personal Info"}
+                {step === "employment" && "Employment"}
+                {step === "address" && "Address"}
+              </span>
+            </div>
+            <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
+              <div
+                className="bg-green-600 h-full rounded-full transition-all duration-300"
+                style={{
+                  width: step === "personal" ? "33%" : step === "employment" ? "66%" : "100%",
+                }}
+              />
+            </div>
           </div>
-          <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
-            <div
-              className="bg-green-600 h-full rounded-full transition-all duration-300"
-              style={{
-                width: step === "personal" ? "33%" : step === "employment" ? "66%" : "100%",
-              }}
-            />
+
+          <div className="flex justify-center pb-2">
+            <Link href="/" onClick={onClose} className="cursor-pointer group inline-block" title="MYST Money - Home">
+              <Image
+                src="/logo-2.png"
+                alt="MYST Money"
+                width={140}
+                height={46}
+                className="h-9 w-auto object-contain transition-transform group-hover:scale-105"
+                style={{ width: "auto" }}
+              />
+            </Link>
           </div>
         </div>
 
-        {/* Header: MYST Logo (Clickable to Home) */}
-        <div className="flex justify-center pb-2">
-          <Link href="/" onClick={onClose} className="cursor-pointer group inline-block" title="MYST Money - Home">
-            <Image
-              src="/logo-2.png"
-              alt="MYST Money"
-              width={140}
-              height={46}
-              className="h-9 w-auto object-contain transition-transform group-hover:scale-105"
-              style={{ width: "auto" }}
-            />
-          </Link>
-        </div>
+        {/* Scrollable Steps Container */}
+        <div className="flex-1 min-h-0 overflow-y-auto pr-0.5">
 
         {/* ================= STEP 1: PERSONAL DETAILS (Image 4) ================= */}
         {step === "personal" && (
@@ -266,7 +294,7 @@ export default function ProfileModal({
                     if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: "" }));
                   }}
                   placeholder="Enter your full name..."
-                  className={`w-full px-3.5 py-3 border rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
+                  className={`w-full px-3.5 py-3 border rounded-lg text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
                     errors.fullName ? "border-red-500 focus:border-red-500 focus:ring-red-100" : "border-gray-200 focus:border-green-600 focus:ring-green-100"
                   }`}
                 />
@@ -290,7 +318,7 @@ export default function ProfileModal({
                       setDob(e.target.value);
                       if (errors.dob) setErrors((prev) => ({ ...prev, dob: "" }));
                     }}
-                    className={`w-full px-3.5 py-3 border rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
+                    className={`w-full px-3.5 py-3 border rounded-lg text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
                       errors.dob ? "border-red-500 focus:border-red-500 focus:ring-red-100" : "border-gray-200 focus:border-green-600 focus:ring-green-100"
                     }`}
                   />
@@ -316,7 +344,7 @@ export default function ProfileModal({
                     if (errors.panNumber) setErrors((prev) => ({ ...prev, panNumber: "" }));
                   }}
                   placeholder="Enter your 10-digit PAN number (e.g. ABCDE1234F)..."
-                  className={`w-full px-3.5 py-3 border rounded-xl text-sm font-semibold tracking-wider text-gray-900 uppercase focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
+                  className={`w-full px-3.5 py-3 border rounded-lg text-sm font-semibold tracking-wider text-gray-900 uppercase focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
                     errors.panNumber ? "border-red-500 focus:border-red-500 focus:ring-red-100" : "border-gray-200 focus:border-green-600 focus:ring-green-100"
                   }`}
                 />
@@ -340,7 +368,7 @@ export default function ProfileModal({
                     if (errors.aadhaarNumber) setErrors((prev) => ({ ...prev, aadhaarNumber: "" }));
                   }}
                   placeholder="Enter your 12-digit Aadhaar number..."
-                  className={`w-full px-3.5 py-3 border rounded-xl text-sm font-semibold tracking-wider text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
+                  className={`w-full px-3.5 py-3 border rounded-lg text-sm font-semibold tracking-wider text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
                     errors.aadhaarNumber ? "border-red-500 focus:border-red-500 focus:ring-red-100" : "border-gray-200 focus:border-green-600 focus:ring-green-100"
                   }`}
                 />
@@ -349,13 +377,22 @@ export default function ProfileModal({
                 )}
               </div>
 
-              {/* Save & Continue Button */}
-              <button
-                type="submit"
-                className="btn-shine w-full py-3.5 px-4 rounded-xl text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 mt-2 cursor-pointer"
-              >
-                Save & Continue
-              </button>
+              {/* Save & Continue + Cancel Buttons */}
+              <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5 mt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#1a7a3c] hover:bg-[#156330] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn-shine w-full sm:flex-1 py-3.5 px-4 rounded-lg text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  Save &amp; Continue
+                </button>
+              </div>
             </form>
           </div>
         )}
@@ -392,14 +429,14 @@ export default function ProfileModal({
                   <button
                     type="button"
                     onClick={() => setEmploymentType("salaried")}
-                    className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all ${
+                    className={`flex flex-col items-center justify-center p-3 rounded-lg border-2 transition-all ${
                       employmentType === "salaried"
                         ? "border-[#1a7a3c] bg-[#eef7f1] text-[#1a7a3c] shadow-sm font-bold"
                         : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                     }`}
                   >
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 ${
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center mb-1.5 ${
                         employmentType === "salaried"
                           ? "bg-[#1a7a3c] text-white"
                           : "bg-gray-100 text-gray-600"
@@ -414,14 +451,14 @@ export default function ProfileModal({
                   <button
                     type="button"
                     onClick={() => setEmploymentType("self-employed")}
-                    className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all ${
+                    className={`flex flex-col items-center justify-center p-3 rounded-lg border-2 transition-all ${
                       employmentType === "self-employed"
                         ? "border-[#1a7a3c] bg-[#eef7f1] text-[#1a7a3c] shadow-sm font-bold"
                         : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                     }`}
                   >
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 ${
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center mb-1.5 ${
                         employmentType === "self-employed"
                           ? "bg-[#1a7a3c] text-white"
                           : "bg-gray-100 text-gray-600"
@@ -436,14 +473,14 @@ export default function ProfileModal({
                   <button
                     type="button"
                     onClick={() => setEmploymentType("freelancer")}
-                    className={`flex flex-col items-center justify-center p-3 rounded-2xl border-2 transition-all ${
+                    className={`flex flex-col items-center justify-center p-3 rounded-lg border-2 transition-all ${
                       employmentType === "freelancer"
                         ? "border-[#1a7a3c] bg-[#eef7f1] text-[#1a7a3c] shadow-sm font-bold"
                         : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
                     }`}
                   >
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center mb-1.5 ${
+                      className={`w-9 h-9 rounded-lg flex items-center justify-center mb-1.5 ${
                         employmentType === "freelancer"
                           ? "bg-[#1a7a3c] text-white"
                           : "bg-gray-100 text-gray-600"
@@ -466,7 +503,7 @@ export default function ProfileModal({
                   <select
                     value={monthlyIncome}
                     onChange={(e) => setMonthlyIncome(e.target.value)}
-                    className="w-full px-3.5 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-900 appearance-none bg-gray-50/50 focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 transition-all pr-10"
+                    className="w-full px-3.5 py-3 border border-gray-200 rounded-lg text-sm font-medium text-gray-900 appearance-none bg-gray-50/50 focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 transition-all pr-10"
                   >
                     <option value="Less than ₹25,000">Less than ₹25,000</option>
                     <option value="₹25,000 – ₹50,000">₹25,000 – ₹50,000</option>
@@ -490,7 +527,7 @@ export default function ProfileModal({
                   <select
                     value={workExperience}
                     onChange={(e) => setWorkExperience(e.target.value)}
-                    className="w-full px-3.5 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-900 appearance-none bg-gray-50/50 focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 transition-all pr-10"
+                    className="w-full px-3.5 py-3 border border-gray-200 rounded-lg text-sm font-medium text-gray-900 appearance-none bg-gray-50/50 focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 transition-all pr-10"
                   >
                     <option value="Less than 1 Year">Less than 1 Year</option>
                     <option value="1 – 2 Years">1 – 2 Years</option>
@@ -505,13 +542,22 @@ export default function ProfileModal({
                 </div>
               </div>
 
-              {/* Save & Continue Button */}
-              <button
-                type="submit"
-                className="btn-shine w-full py-3.5 px-4 rounded-xl text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 mt-2 cursor-pointer"
-              >
-                Save & Continue
-              </button>
+              {/* Save & Continue + Cancel Buttons */}
+              <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5 mt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#1a7a3c] hover:bg-[#156330] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn-shine w-full sm:flex-1 py-3.5 px-4 rounded-lg text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  Save &amp; Continue
+                </button>
+              </div>
             </form>
           </div>
         )}
@@ -552,7 +598,7 @@ export default function ProfileModal({
                     if (errors.addressLine1) setErrors((prev) => ({ ...prev, addressLine1: "" }));
                   }}
                   placeholder="Enter house / flat / building name..."
-                  className={`w-full px-3.5 py-3 border rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
+                  className={`w-full px-3.5 py-3 border rounded-lg text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
                     errors.addressLine1 ? "border-red-500 focus:border-red-500 focus:ring-red-100" : "border-gray-200 focus:border-green-600 focus:ring-green-100"
                   }`}
                 />
@@ -575,7 +621,7 @@ export default function ProfileModal({
                     if (errors.addressLine2) setErrors((prev) => ({ ...prev, addressLine2: "" }));
                   }}
                   placeholder="Enter street, area, or landmark..."
-                  className={`w-full px-3.5 py-3 border rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
+                  className={`w-full px-3.5 py-3 border rounded-lg text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
                     errors.addressLine2 ? "border-red-500 focus:border-red-500 focus:ring-red-100" : "border-gray-200 focus:border-green-600 focus:ring-green-100"
                   }`}
                 />
@@ -598,7 +644,7 @@ export default function ProfileModal({
                     if (errors.city) setErrors((prev) => ({ ...prev, city: "" }));
                   }}
                   placeholder="Enter your city name..."
-                  className={`w-full px-3.5 py-3 border rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
+                  className={`w-full px-3.5 py-3 border rounded-lg text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
                     errors.city ? "border-red-500 focus:border-red-500 focus:ring-red-100" : "border-gray-200 focus:border-green-600 focus:ring-green-100"
                   }`}
                 />
@@ -621,7 +667,7 @@ export default function ProfileModal({
                         setState(e.target.value);
                         if (errors.state) setErrors((prev) => ({ ...prev, state: "" }));
                       }}
-                      className="w-full px-3.5 py-3 border border-gray-200 rounded-xl text-sm font-medium text-gray-900 appearance-none bg-gray-50/50 focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 transition-all pr-8"
+                      className="w-full px-3.5 py-3 border border-gray-200 rounded-lg text-sm font-medium text-gray-900 appearance-none bg-gray-50/50 focus:outline-none focus:border-green-600 focus:ring-2 focus:ring-green-100 transition-all pr-8"
                     >
                       {INDIAN_STATES.map((st) => (
                         <option key={st} value={st}>
@@ -654,7 +700,7 @@ export default function ProfileModal({
                       if (errors.pincode) setErrors((prev) => ({ ...prev, pincode: "" }));
                     }}
                     placeholder="Enter 6-digit pincode..."
-                    className={`w-full px-3.5 py-3 border rounded-xl text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
+                    className={`w-full px-3.5 py-3 border rounded-lg text-sm font-medium text-gray-900 focus:outline-none focus:ring-2 transition-all bg-gray-50/50 ${
                       errors.pincode ? "border-red-500 focus:border-red-500 focus:ring-red-100" : "border-gray-200 focus:border-green-600 focus:ring-green-100"
                     }`}
                   />
@@ -668,19 +714,30 @@ export default function ProfileModal({
                 <p className="text-xs text-red-600 font-medium">{errors.address}</p>
               )}
 
-              {/* Save & Continue Button matching Image 06 */}
-              <button
-                type="submit"
-                className="btn-shine w-full py-3.5 px-4 rounded-xl text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 mt-2 cursor-pointer"
-              >
-                Save & Continue
-              </button>
+              {/* Save & Continue + Cancel Buttons matching Step 3 */}
+              <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5 mt-2">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full sm:w-auto px-5 py-3.5 rounded-lg bg-[#1a7a3c] hover:bg-[#156330] text-white font-bold text-sm shadow-sm transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="btn-shine w-full sm:flex-1 py-3.5 px-4 rounded-lg text-white font-bold text-base bg-gradient-to-r from-[#1a7a3c] via-[#1e8a44] to-[#156330] hover:from-[#156330] hover:via-[#1a7a3c] hover:to-[#0f4a24] shadow-[0_4px_16px_rgba(26,122,60,0.4)] hover:shadow-[0_6px_22px_rgba(26,122,60,0.55)] ring-1 ring-white/20 hover:ring-white/35 transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  Save &amp; Continue
+                </button>
+              </div>
             </form>
           </div>
         )}
 
+        </div>
+
         {/* Trust Footer */}
-        <div className="pt-4 mt-4 border-t border-gray-100 flex items-center justify-center gap-4 text-gray-500 text-xs font-medium">
+        <div className="pt-3 mt-3 border-t border-gray-100 flex items-center justify-center gap-4 text-gray-500 text-xs font-medium flex-shrink-0">
           <div className="flex items-center gap-1.5">
             <ShieldCheck size={14} className="text-green-600" />
             <span>Secure</span>

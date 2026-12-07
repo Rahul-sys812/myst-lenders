@@ -21,8 +21,8 @@ export default function PrivacyPolicyClient() {
 
       <section className="py-16 lg:py-24 bg-white relative">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <ScrollReveal className="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+          <ScrollReveal className="p-6 rounded-lg bg-slate-50 border border-slate-200/90 flex flex-col sm:flex-row items-start sm:items-center gap-4 shadow-sm">
+            <div className="w-12 h-12 rounded-lg bg-white border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
               <ShieldCheck size={24} />
             </div>
             <div>
@@ -53,7 +53,7 @@ export default function PrivacyPolicyClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <Lock size={18} />
                 </span>
                 <span>2. Information We Collect</span>
@@ -82,7 +82,7 @@ export default function PrivacyPolicyClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <Server size={18} />
                 </span>
                 <span>3. Purpose of Data Processing</span>
@@ -108,19 +108,19 @@ export default function PrivacyPolicyClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <EyeOff size={18} />
                 </span>
                 <span>4. Zero Telemarketing &amp; Spam Guarantee</span>
               </h2>
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 text-sm">
+              <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 text-slate-800 text-sm">
                 <strong>Our Anti-Spam Pledge:</strong> Unlike traditional loan aggregator portals, MYST does not broadcast your mobile phone number to open call centers, DSA agent pools, or bulk SMS blast networks. You will never receive unsolicited sales calls as a result of using MYST.
               </div>
             </div>
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <UserCheck size={18} />
                 </span>
                 <span>5. User Rights &amp; Data Erasure</span>
@@ -144,7 +144,7 @@ export default function PrivacyPolicyClient() {
 
             <div className="border-t border-gray-100 pt-8">
               <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
+                <span className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 text-slate-800 flex items-center justify-center flex-shrink-0">
                   <FileCheck size={18} />
                 </span>
                 <span>6. Grievance &amp; Nodal Officer</span>
@@ -152,7 +152,7 @@ export default function PrivacyPolicyClient() {
               <p className="text-sm text-gray-600 leading-relaxed">
                 In compliance with the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 and RBI Digital Lending Directives, the details of our Grievance Redressal Officer are as follows:
               </p>
-              <div className="mt-3 p-4 rounded-xl bg-gray-50 border border-gray-200 text-xs sm:text-sm font-mono space-y-1 text-gray-800">
+              <div className="mt-3 p-4 rounded-lg bg-gray-50 border border-gray-200 text-xs sm:text-sm font-mono space-y-1 text-gray-800">
                 <p><strong>Name:</strong> Mr. Raghavan Nair</p>
                 <p><strong>Designation:</strong> Chief Compliance &amp; Grievance Redressal Officer</p>
                 <p><strong>Entity:</strong> MYST Technologies Pvt. Ltd.</p>

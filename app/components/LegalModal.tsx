@@ -12,11 +12,11 @@ export default function LegalModal({ isOpen, type, onClose }: LegalModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in-up">
-      <div className="relative w-full max-w-[620px] bg-white rounded-3xl shadow-2xl p-6 sm:p-8 border border-gray-100 overflow-hidden max-h-[85vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm overflow-y-auto animate-fade-in-up">
+      <div className="relative w-full max-w-[620px] my-auto bg-white rounded-xl shadow-2xl p-5 sm:p-7 border border-gray-100 overflow-hidden max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col">
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-gray-100">
+        <div className="flex items-center justify-between pb-4 border-b border-gray-100 flex-shrink-0">
           <div className="flex items-center gap-2">
             <ShieldCheck size={22} className="text-green-700" />
             <h3 className="text-lg font-bold text-gray-900">
@@ -24,15 +24,17 @@ export default function LegalModal({ isOpen, type, onClose }: LegalModalProps) {
             </h3>
           </div>
           <button
+            type="button"
+            aria-label="Close legal modal"
             onClick={onClose}
-            className="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+            className="p-1.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 cursor-pointer"
           >
             <X size={20} />
           </button>
         </div>
 
         {/* Content body */}
-        <div className="overflow-y-auto py-4 text-xs sm:text-sm text-gray-600 space-y-4 leading-relaxed pr-2">
+        <div className="flex-1 min-h-0 overflow-y-auto py-4 text-xs sm:text-sm text-gray-600 space-y-4 leading-relaxed pr-2">
           {type === "privacy" ? (
             <>
               <p>
@@ -81,10 +83,18 @@ export default function LegalModal({ isOpen, type, onClose }: LegalModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="pt-3 border-t border-gray-100 flex justify-end">
+        <div className="pt-3 border-t border-gray-100 flex items-center justify-end gap-2.5 flex-shrink-0">
           <button
+            type="button"
             onClick={onClose}
-            className="px-5 py-2 bg-[#1a7a3c] text-white text-xs font-bold rounded-xl"
+            className="px-5 py-2.5 bg-[#1a7a3c] hover:bg-[#156330] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2.5 bg-[#1a7a3c] hover:bg-[#156330] text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
           >
             I Understand & Agree
           </button>

@@ -81,11 +81,11 @@ export default function HowItWorksClient() {
               return (
                 <StaggerItem key={stage.num}>
                   <div
-                    className={`h-full p-6 rounded-2xl border transition-all hover:shadow-xl hover:-translate-y-1 space-y-4 ${stage.cardStyle}`}
+                    className={`h-full p-6 rounded-lg border transition-all hover:shadow-xl hover:-translate-y-1 space-y-4 ${stage.cardStyle}`}
                   >
                     <div className="flex items-center justify-between">
                       <div
-                        className={`w-12 h-12 rounded-xl ${stage.badgeBg} text-white flex items-center justify-center font-black text-lg shadow-md font-mono`}
+                        className={`w-12 h-12 rounded-lg ${stage.badgeBg} text-white flex items-center justify-center font-black text-lg shadow-md font-mono`}
                       >
                         {stage.num}
                       </div>
