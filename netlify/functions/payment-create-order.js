@@ -15,6 +15,10 @@ exports.handler = async function (event) {
     return jsonResponse(400, { success: false, message: "Invalid JSON request body." });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return jsonResponse(400, { success: false, message: "Request body must be a JSON object." });
+  }
+
   if (body.amount === undefined || body.amount === null || body.amount === "") {
     return jsonResponse(400, {
       success: false,
@@ -45,7 +49,15 @@ exports.handler = async function (event) {
     });
   }
 
-  const currency = String(body.currency || "INR").trim().toUpperCase() || "INR";
+  if (!/^rzp_(?:live|test)_[A-Za-z0-9_]+$/.test(keyId)) {
+    return jsonResponse(401, {
+      success: false,
+      message: "Invalid Razorpay Key ID configured on the server.",
+    });
+  }
+
+  const rawCurrency = String(body.currency || "INR").trim().toUpperCase();
+  const currency = /^[A-Z]{3}$/.test(rawCurrency) ? rawCurrency : "INR";
   const receipt = String(
     body.receipt || `rcpt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
   )
@@ -92,27 +104,33 @@ exports.handler = async function (event) {
         "Failed to create Razorpay payment order.";
       const isAuthFail =
         res.status === 401 || description.toLowerCase().includes("authentication");
-      return jsonResponse(isAuthFail ? 401 : 500, {
+      return jsonResponse(isAuthFail ? 401 : res.status === 400 ? 400 : 500, {
         success: false,
         message: description,
       });
     }
 
+    const isLive = keyId.startsWith("rzp_live_");
+
     return jsonResponse(200, {
       success: true,
       order_id: order.id,
       orderId: order.id,
-      amount: order.amount,
+      amount: Number(order.amount),
       currency: order.currency,
       receipt: order.receipt,
       key: keyId,
-      isLive: true,
+      mode: isLive ? "live" : "test",
+      isLive,
     });
   } catch (error) {
     console.error("Netlify Payment Create Order Error:", error);
-    return jsonResponse(500, {
+    const isTimeout = Boolean(error && error.name === "AbortError");
+    return jsonResponse(isTimeout ? 504 : 500, {
       success: false,
-      message: "Failed to create Razorpay payment order.",
+      message: isTimeout
+        ? "Razorpay order creation timed out. Please try again."
+        : "Failed to create Razorpay payment order.",
     });
   } finally {
     clearTimeout(timeout);

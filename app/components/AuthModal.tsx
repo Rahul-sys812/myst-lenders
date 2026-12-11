@@ -36,34 +36,25 @@ function validateEmailAddress(raw: string): { valid: true; normalized: string } 
   return { valid: true, normalized };
 }
 
-export default function AuthModal({
-  isOpen,
+export default function AuthModal(props: AuthModalProps) {
+  if (!props.isOpen) return null;
+  const modalKey = (props.initialEmail || "").trim().toLowerCase() || "default";
+  return <AuthModalContent key={modalKey} {...props} />;
+}
+
+function AuthModalContent({
   onClose,
   initialEmail = "",
   onSuccess,
 }: AuthModalProps) {
   const [step, setStep] = useState<"email" | "otp">("email");
-  const [email, setEmail] = useState(initialEmail);
+  const [email, setEmail] = useState(initialEmail.trim().toLowerCase());
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [timer, setTimer] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [otpToken, setOtpToken] = useState("");
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-
-  // Reset modal state cleanly when opened
-  useEffect(() => {
-    if (isOpen) {
-      setStep("email");
-      setOtp(["", "", "", "", "", ""]);
-      setOtpToken("");
-      setErrorMsg("");
-      setTimer(0);
-      if (initialEmail) {
-        setEmail(initialEmail.trim().toLowerCase());
-      }
-    }
-  }, [isOpen, initialEmail]);
 
   // Countdown timer for resend OTP
   useEffect(() => {
@@ -85,8 +76,6 @@ export default function AuthModal({
     }
   }, [step]);
 
-  if (!isOpen) return null;
-
   const handleSendOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     setErrorMsg("");
@@ -103,7 +92,7 @@ export default function AuthModal({
 
     try {
       const { postJsonWithNetlifyFallback } = await import("../../lib/apiClient");
-      const { ok, data } = await postJsonWithNetlifyFallback(
+      const { ok, data } = await postJsonWithNetlifyFallback<{ token?: string }>(
         "/api/otp/send",
         "/.netlify/functions/otp-send",
         { email: normalizedEmail },
@@ -185,7 +174,7 @@ export default function AuthModal({
 
     try {
       const { postJsonWithNetlifyFallback } = await import("../../lib/apiClient");
-      const { ok, data } = await postJsonWithNetlifyFallback(
+      const { ok, data } = await postJsonWithNetlifyFallback<{ email?: string }>(
         "/api/otp/verify",
         "/.netlify/functions/otp-verify",
         { email: normalizedEmail, otp: enteredOtp, token: otpToken },

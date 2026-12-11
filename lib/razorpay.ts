@@ -1,6 +1,20 @@
 import crypto from "crypto";
 
 export const MIN_RAZORPAY_AMOUNT_PAISE = 100;
+const RAZORPAY_KEY_ID_REGEX = /^rzp_(?:live|test)_[A-Za-z0-9_]+$/;
+
+export function isValidRazorpayKeyId(keyId: string): boolean {
+  return RAZORPAY_KEY_ID_REGEX.test(keyId.trim());
+}
+
+export function isLiveRazorpayKey(keyId: string): boolean {
+  return keyId.trim().startsWith("rzp_live_");
+}
+
+export function normalizeRazorpayCurrency(rawCurrency: unknown): string {
+  const cleaned = String(rawCurrency || "INR").trim().toUpperCase();
+  return /^[A-Z]{3}$/.test(cleaned) ? cleaned : "INR";
+}
 
 export function validateRazorpayAmountPaise(
   rawAmount: unknown

@@ -1,15 +1,20 @@
 import Razorpay from "razorpay";
 import { corsJson, corsOptionsResponse } from "@/lib/cors";
-import { validateRazorpayAmountPaise } from "@/lib/razorpay";
+import {
+  isLiveRazorpayKey,
+  isValidRazorpayKeyId,
+  normalizeRazorpayCurrency,
+  validateRazorpayAmountPaise,
+} from "@/lib/razorpay";
 
 export function OPTIONS() {
   return corsOptionsResponse();
 }
 
 export async function POST(req: Request) {
-  let body: Record<string, any>;
+  let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    body = (await req.json()) as Record<string, unknown>;
   } catch {
     return corsJson(
       { success: false, message: "Invalid JSON request body." },
@@ -17,7 +22,14 @@ export async function POST(req: Request) {
     );
   }
 
-  const amountCheck = validateRazorpayAmountPaise(body?.amount);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return corsJson(
+      { success: false, message: "Request body must be a JSON object." },
+      { status: 400 }
+    );
+  }
+
+  const amountCheck = validateRazorpayAmountPaise(body.amount);
   if (!amountCheck.ok) {
     return corsJson({ success: false, message: amountCheck.message }, { status: 400 });
   }
@@ -37,9 +49,19 @@ export async function POST(req: Request) {
     );
   }
 
-  const currency = String(body?.currency || "INR").trim().toUpperCase() || "INR";
+  if (!isValidRazorpayKeyId(keyId)) {
+    return corsJson(
+      {
+        success: false,
+        message: "Invalid Razorpay Key ID configured on the server.",
+      },
+      { status: 401 }
+    );
+  }
+
+  const currency = normalizeRazorpayCurrency(body.currency);
   const receipt = String(
-    body?.receipt || `rcpt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
+    body.receipt || `rcpt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
   )
     .trim()
     .slice(0, 40);
@@ -55,36 +77,46 @@ export async function POST(req: Request) {
       currency,
       receipt,
       notes: {
-        email: String(body?.email || ""),
-        mobile: String(body?.mobile || ""),
-        name: String(body?.name || ""),
+        email: String(body.email || ""),
+        mobile: String(body.mobile || ""),
+        name: String(body.name || ""),
         purpose: "MYST Money Lender Assessment Fee",
       },
     });
+
+    const live = isLiveRazorpayKey(keyId);
 
     return corsJson({
       success: true,
       order_id: order.id,
       orderId: order.id,
-      amount: order.amount,
+      amount: Number(order.amount),
       currency: order.currency,
       receipt: order.receipt,
       key: keyId,
-      isLive: true,
+      mode: live ? "live" : "test",
+      isLive: live,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Razorpay order creation error:", error);
-    const rawStatus = Number(error?.statusCode || error?.response?.status || 0);
-    const description =
-      error?.error?.description || error?.message || "Failed to create Razorpay payment order.";
+    const errObj = (error && typeof error === "object" ? error : {}) as {
+      statusCode?: unknown;
+      message?: unknown;
+      response?: { status?: unknown };
+      error?: { description?: unknown; code?: unknown };
+    };
+    const rawStatus = Number(errObj.statusCode || errObj.response?.status || 0);
+    const description = String(
+      errObj.error?.description || errObj.message || "Failed to create Razorpay payment order."
+    );
     const isAuthError =
       rawStatus === 401 ||
-      String(error?.error?.code || "").toUpperCase() === "BAD_REQUEST_ERROR" &&
-        description.toLowerCase().includes("authentication");
+      (String(errObj.error?.code || "").toUpperCase() === "BAD_REQUEST_ERROR" &&
+        description.toLowerCase().includes("authentication"));
 
     return corsJson(
       { success: false, message: description },
-      { status: isAuthError || rawStatus === 401 ? 401 : 500 }
+      { status: isAuthError ? 401 : rawStatus === 400 ? 400 : 500 }
     );
   }
 }

@@ -17,6 +17,21 @@ import {
 } from "lucide-react";
 import { UserProfile } from "../types";
 
+interface RazorpayFailedResponse {
+  error?: {
+    description?: string;
+  };
+}
+
+interface RazorpayCheckoutInstance {
+  open: () => void;
+  on: (event: string, handler: (response: RazorpayFailedResponse) => void) => void;
+}
+
+type RazorpayWindow = Window & {
+  Razorpay?: new (options: Record<string, unknown>) => RazorpayCheckoutInstance;
+};
+
 interface PaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -43,19 +58,25 @@ const EVALUATION_STEPS = [
   },
 ];
 
-export default function PaymentModal({
-  isOpen,
+export default function PaymentModal(props: PaymentModalProps) {
+  if (!props.isOpen) return null;
+  const modalKey = `${props.evaluationRunId ?? 0}-${props.evaluateProfile !== false ? "eval" : "ready"}`;
+  return <PaymentModalContent key={modalKey} {...props} />;
+}
+
+function PaymentModalContent({
   onClose,
   userProfile,
   onPaymentSuccess,
   evaluateProfile = true,
-  evaluationRunId = 0,
 }: PaymentModalProps) {
   const [stage, setStage] = useState<"evaluating" | "eligible">(
     evaluateProfile ? "evaluating" : "eligible"
   );
-  const [evalProgress, setEvalProgress] = useState(0);
-  const [evalStepIndex, setEvalStepIndex] = useState(0);
+  const [evalProgress, setEvalProgress] = useState(evaluateProfile ? 4 : 100);
+  const [evalStepIndex, setEvalStepIndex] = useState(
+    evaluateProfile ? 0 : EVALUATION_STEPS.length - 1
+  );
 
   const [paymentMethod, setPaymentMethod] = useState<"upi" | "card" | "netbanking">("upi");
   const [selectedUpiApp, setSelectedUpiApp] = useState("gpay");
@@ -71,7 +92,8 @@ export default function PaymentModal({
   const loadRazorpayScript = useCallback((): Promise<boolean> => {
     return new Promise((resolve) => {
       if (typeof window === "undefined") return resolve(false);
-      if ((window as any).Razorpay) return resolve(true);
+      const win = window as RazorpayWindow;
+      if (win.Razorpay) return resolve(true);
 
       const scriptUrl = "https://checkout.razorpay.com/v1/checkout.js";
       const existingScript = document.querySelector<HTMLScriptElement>(
@@ -81,9 +103,11 @@ export default function PaymentModal({
         if (existingScript.dataset.failed === "true") {
           existingScript.remove();
         } else {
-          existingScript.addEventListener("load", () => resolve(Boolean((window as any).Razorpay)), {
-            once: true,
-          });
+          existingScript.addEventListener(
+            "load",
+            () => resolve(Boolean((window as RazorpayWindow).Razorpay)),
+            { once: true }
+          );
           existingScript.addEventListener(
             "error",
             () => {
@@ -99,7 +123,7 @@ export default function PaymentModal({
       const script = document.createElement("script");
       script.src = scriptUrl;
       script.async = true;
-      script.onload = () => resolve(Boolean((window as any).Razorpay));
+      script.onload = () => resolve(Boolean((window as RazorpayWindow).Razorpay));
       script.onerror = () => {
         script.dataset.failed = "true";
         resolve(false);
@@ -108,27 +132,13 @@ export default function PaymentModal({
     });
   }, []);
 
-  // Preload Razorpay script and manage smooth 7.5s profile evaluation transition
+  // Preload Razorpay script and run smooth 7.5s profile evaluation progression
   useEffect(() => {
-    if (!isOpen) return;
-
-    setErrorMessage("");
-    setIsProcessing(false);
-    if (userProfile.mobile) {
-      setContactNumber(userProfile.mobile);
-    }
     void loadRazorpayScript();
 
     if (!evaluateProfile) {
-      setStage("eligible");
-      setEvalProgress(100);
-      setEvalStepIndex(EVALUATION_STEPS.length - 1);
       return;
     }
-
-    setStage("evaluating");
-    setEvalProgress(4);
-    setEvalStepIndex(0);
 
     const startTime = Date.now();
     const tickInterval = setInterval(() => {
@@ -156,9 +166,7 @@ export default function PaymentModal({
       clearInterval(tickInterval);
       clearTimeout(finishTimer);
     };
-  }, [isOpen, evaluateProfile, evaluationRunId, loadRazorpayScript]);
-
-  if (!isOpen) return null;
+  }, [evaluateProfile, loadRazorpayScript]);
 
   const handlePayment = async () => {
     setIsProcessing(true);
@@ -169,7 +177,15 @@ export default function PaymentModal({
     try {
       const { postJsonWithNetlifyFallback } = await import("../../lib/apiClient");
       // 1. Create Razorpay order on backend (amount in paise: ₹99 = 9900 paise)
-      const { ok, status, data: orderData } = await postJsonWithNetlifyFallback(
+      const { ok, status, data: orderData } = await postJsonWithNetlifyFallback<{
+        order_id?: string;
+        orderId?: string;
+        amount?: number;
+        currency?: string;
+        key?: string;
+        mode?: string;
+        isLive?: boolean;
+      }>(
         "/api/payment/create-order",
         "/.netlify/functions/payment-create-order",
         {
@@ -183,11 +199,14 @@ export default function PaymentModal({
         "Payment service unavailable (404). Razorpay requires a server/serverless backend (deploy via Netlify CLI / Vercel, or set NEXT_PUBLIC_API_BASE_URL)."
       );
 
-      const orderId = orderData?.order_id || orderData?.orderId;
+      const orderId = String(orderData?.order_id || orderData?.orderId || "").trim();
+      const serverOrderKey = String(orderData?.key || "").trim();
       const envPublicKey = (process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
+      // Always prioritize the exact Key ID returned by create-order so frontend checkout key
+      // and backend order_id can never mismatch between Test and Live modes.
       const checkoutKey =
-        (envPublicKey && !envPublicKey.includes("your_") ? envPublicKey : "") ||
-        String(orderData?.key || "").trim();
+        (serverOrderKey && !serverOrderKey.includes("your_") ? serverOrderKey : "") ||
+        (envPublicKey && !envPublicKey.includes("your_") ? envPublicKey : "");
 
       if (!ok || !orderData?.success || !orderId || !checkoutKey) {
         setErrorMessage(
@@ -202,7 +221,8 @@ export default function PaymentModal({
 
       // 2. Load Razorpay Checkout script & open Standard Checkout Modal
       const isLoaded = await loadRazorpayScript();
-      if (!isLoaded || !(window as any).Razorpay) {
+      const RazorpayCtor = (window as RazorpayWindow).Razorpay;
+      if (!isLoaded || !RazorpayCtor) {
         setErrorMessage("Failed to load Razorpay payment gateway. Please check your internet connection.");
         setIsProcessing(false);
         return;
@@ -211,15 +231,19 @@ export default function PaymentModal({
       const logoUrl =
         typeof window !== "undefined" ? `${window.location.origin}/logo-2.png` : "/logo-2.png";
       const cleanVpa = upiId.trim();
+      const isValidVpa = /^[a-zA-Z0-9._-]{2,256}@[a-zA-Z][a-zA-Z0-9]{1,63}$/.test(cleanVpa);
       const orderedUpiApps = [
         selectedUpiApp,
         ...["gpay", "phonepe", "paytm"].filter((app) => app !== selectedUpiApp),
       ];
+      const orderAmountPaise = Number.isInteger(Number(orderData.amount))
+        ? Number(orderData.amount)
+        : 9900;
 
-      const options: Record<string, any> = {
+      const options: Record<string, unknown> = {
         key: checkoutKey,
-        amount: orderData.amount,
-        currency: orderData.currency || "INR",
+        amount: orderAmountPaise,
+        currency: String(orderData.currency || "INR"),
         name: "MYST Money",
         description: "Lender Assessment Fee - ₹99",
         image: logoUrl,
@@ -229,7 +253,7 @@ export default function PaymentModal({
           email: userProfile.email || "",
           ...(resolvedMobile.length === 10 ? { contact: `+91${resolvedMobile}` } : {}),
           method: paymentMethod === "upi" ? "upi" : paymentMethod === "card" ? "card" : "netbanking",
-          ...(paymentMethod === "upi" && cleanVpa.includes("@") ? { vpa: cleanVpa } : {}),
+          ...(paymentMethod === "upi" && isValidVpa ? { vpa: cleanVpa } : {}),
         },
         ...(paymentMethod === "upi"
           ? {
@@ -241,7 +265,7 @@ export default function PaymentModal({
                       instruments: [
                         {
                           method: "upi",
-                          flows: ["intent", "qr", "collect"],
+                          flows: isValidVpa ? ["collect", "intent", "qr"] : ["intent", "qr"],
                           apps: orderedUpiApps,
                         },
                       ],
@@ -306,8 +330,8 @@ export default function PaymentModal({
         },
       };
 
-      const razorpayInstance = new (window as any).Razorpay(options);
-      razorpayInstance.on("payment.failed", function (response: any) {
+      const razorpayInstance = new RazorpayCtor(options);
+      razorpayInstance.on("payment.failed", (response: RazorpayFailedResponse) => {
         setErrorMessage(
           response?.error?.description || "Payment failed. Please try another payment method."
         );
@@ -562,18 +586,20 @@ export default function PaymentModal({
               </label>
 
               <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: "upi", label: "UPI", icon: Smartphone },
-                  { id: "card", label: "Cards", icon: CreditCard },
-                  { id: "netbanking", label: "NetBanking", icon: Building2 },
-                ].map((m) => {
+                {(
+                  [
+                    { id: "upi", label: "UPI", icon: Smartphone },
+                    { id: "card", label: "Cards", icon: CreditCard },
+                    { id: "netbanking", label: "NetBanking", icon: Building2 },
+                  ] as const
+                ).map((m) => {
                   const Icon = m.icon;
                   const isSelected = paymentMethod === m.id;
                   return (
                     <button
                       key={m.id}
                       type="button"
-                      onClick={() => setPaymentMethod(m.id as any)}
+                      onClick={() => setPaymentMethod(m.id)}
                       className={`flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-lg text-xs font-bold border-2 transition-all cursor-pointer ${
                         isSelected
                           ? "border-[#1a7a3c] bg-[#eef7f1] text-[#1a7a3c]"

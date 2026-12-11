@@ -416,21 +416,23 @@ export default function Dashboard({
 
               {/* Sidebar Navigation */}
               <nav className="space-y-1.5">
-                {[
-                  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-                  { id: "my-profile", label: "My Profile", icon: User },
-                  { id: "matched-lenders", label: "Matched Lenders", icon: Grid },
-                  { id: "my-applications", label: "My Applications", icon: FileCheck },
-                  { id: "saved-lenders", label: "Saved Lenders", icon: Bookmark },
-                  { id: "transactions", label: "Transactions", icon: CreditCard },
-                  { id: "support", label: "Support", icon: HelpCircle },
-                ].map((item) => {
+                {(
+                  [
+                    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+                    { id: "my-profile", label: "My Profile", icon: User },
+                    { id: "matched-lenders", label: "Matched Lenders", icon: Grid },
+                    { id: "my-applications", label: "My Applications", icon: FileCheck },
+                    { id: "saved-lenders", label: "Saved Lenders", icon: Bookmark },
+                    { id: "transactions", label: "Transactions", icon: CreditCard },
+                    { id: "support", label: "Support", icon: HelpCircle },
+                  ] as const
+                ).map((item) => {
                   const Icon = item.icon;
                   const isActive = activeNav === item.id;
                   return (
                     <button
                       key={item.id}
-                      onClick={() => setActiveNav(item.id as any)}
+                      onClick={() => setActiveNav(item.id)}
                       className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-left cursor-pointer ${isActive
                         ? "bg-gradient-to-r from-[#1a7a3c] to-[#156330] text-white shadow-[0_4px_12px_rgba(26,122,60,0.35)] ring-1 ring-white/20"
                         : "text-gray-600 hover:text-[#1a7a3c] hover:bg-emerald-50/80"

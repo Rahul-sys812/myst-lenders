@@ -6,9 +6,9 @@ export function OPTIONS() {
 }
 
 export async function POST(req: Request) {
-  let body: Record<string, any>;
+  let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    body = (await req.json()) as Record<string, unknown>;
   } catch {
     return corsJson(
       { success: false, message: "Invalid JSON request body." },

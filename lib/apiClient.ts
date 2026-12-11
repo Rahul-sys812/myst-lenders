@@ -1,4 +1,4 @@
-export interface ApiJsonResult<T = Record<string, any>> {
+export interface ApiJsonResult<T = Record<string, unknown>> {
   ok: boolean;
   status: number;
   data: T & { success?: boolean; message?: string };
@@ -43,7 +43,7 @@ function buildEndpointCandidates(primaryUrl: string, netlifyFallbackUrl: string)
   ];
 }
 
-async function postJson<T = Record<string, any>>(
+async function postJson<T = Record<string, unknown>>(
   url: string,
   body: unknown
 ): Promise<{
@@ -105,7 +105,7 @@ async function postJson<T = Record<string, any>>(
  * or local Next.js API routes, falling back to Netlify Functions when static HTML
  * hosting returns 404/non-JSON responses.
  */
-export async function postJsonWithNetlifyFallback<T = Record<string, any>>(
+export async function postJsonWithNetlifyFallback<T = Record<string, unknown>>(
   primaryUrl: string,
   netlifyFallbackUrl: string,
   body: unknown,

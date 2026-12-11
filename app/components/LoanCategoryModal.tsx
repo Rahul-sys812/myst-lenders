@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { X, CheckCircle2, ShieldCheck, ArrowRight, Clock, FileText, Percent, Landmark } from "lucide-react";
+import { X, CheckCircle2, ShieldCheck, ArrowRight, Clock, FileText } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 
 interface CategoryData {

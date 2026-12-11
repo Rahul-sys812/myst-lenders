@@ -5,8 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
-  Menu,
-  X,
   ChevronDown,
   ArrowRight,
   ShieldCheck,
@@ -48,7 +46,7 @@ export default function Navbar({
   isLoggedIn,
   onLogout,
   onGoToDashboard,
-  onOpenCategory,
+  onOpenCategory: _onOpenCategory,
   onGoHome,
 }: NavbarProps) {
   const [activeMenu, setActiveMenu] = useState<"loans" | "discover" | null>(null);
@@ -79,21 +77,16 @@ export default function Navbar({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Sync renderedMenu when activeMenu opens
-  useEffect(() => {
-    if (activeMenu) {
-      setRenderedMenu(activeMenu);
-    }
-  }, [activeMenu]);
-
-  // Close mega menu on route change
+  // Close mega menu on route change cleanly outside synchronous effect body
   useEffect(() => {
     if (closeTimeoutRef.current) {
       clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
     }
-    setActiveMenu(null);
-    setIsMobileMenuOpen(false);
+    queueMicrotask(() => {
+      setActiveMenu(null);
+      setIsMobileMenuOpen(false);
+    });
   }, [pathname]);
 
   const openMenuWithIntent = (menu: "loans" | "discover") => {
@@ -101,6 +94,7 @@ export default function Navbar({
       clearTimeout(closeTimeoutRef.current);
       closeTimeoutRef.current = null;
     }
+    setRenderedMenu(menu);
     setActiveMenu(menu);
   };
 

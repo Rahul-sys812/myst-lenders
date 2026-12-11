@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -8,15 +8,9 @@ import {
   Briefcase,
   UserCheck,
   Sparkles,
-  Calendar,
-  CreditCard,
-  FileText,
-  MapPin,
-  Building,
   ShieldCheck,
   Lock,
   CheckCircle,
-  ArrowRight,
   ArrowLeft,
   ChevronDown,
 } from "lucide-react";
@@ -40,8 +34,13 @@ const INDIAN_STATES = [
   "Delhi (NCT)", "Chandigarh"
 ];
 
-export default function ProfileModal({
-  isOpen,
+export default function ProfileModal(props: ProfileModalProps) {
+  if (!props.isOpen) return null;
+  const modalKey = `${props.email || ""}-${props.initialProfile?.panNumber || ""}-${props.initialProfile?.pincode || ""}`;
+  return <ProfileModalContent key={modalKey} {...props} />;
+}
+
+function ProfileModalContent({
   onClose,
   email = "",
   mobile = "",
@@ -51,45 +50,29 @@ export default function ProfileModal({
   const [step, setStep] = useState<ProfileStep>("personal");
 
   // Step 1: Personal Details
-  const [fullName, setFullName] = useState("");
-  const [dob, setDob] = useState("");
-  const [panNumber, setPanNumber] = useState("");
-  const [aadhaarNumber, setAadhaarNumber] = useState("");
+  const [fullName, setFullName] = useState(initialProfile?.fullName || "");
+  const [dob, setDob] = useState(initialProfile?.dob || "");
+  const [panNumber, setPanNumber] = useState(initialProfile?.panNumber || "");
+  const [aadhaarNumber, setAadhaarNumber] = useState(initialProfile?.aadhaarNumber || "");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Step 2: Employment Details (matching screenshot)
-  const [employmentType, setEmploymentType] = useState<"salaried" | "self-employed" | "freelancer">("salaried");
-  const [monthlyIncome, setMonthlyIncome] = useState("₹50,000 – ₹1,00,000");
-  const [workExperience, setWorkExperience] = useState("2 – 5 Years");
+  const [employmentType, setEmploymentType] = useState<"salaried" | "self-employed" | "freelancer">(
+    initialProfile?.employmentType || "salaried"
+  );
+  const [monthlyIncome, setMonthlyIncome] = useState(
+    initialProfile?.monthlyIncome || "₹50,000 – ₹1,00,000"
+  );
+  const [workExperience, setWorkExperience] = useState(
+    initialProfile?.workExperience || "2 – 5 Years"
+  );
 
   // Step 3: Address Details
-  const [addressLine1, setAddressLine1] = useState("");
-  const [addressLine2, setAddressLine2] = useState("");
-  const [city, setCity] = useState("");
-  const [state, setState] = useState("Maharashtra");
-  const [pincode, setPincode] = useState("");
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setStep("personal");
-    setErrors({});
-    if (initialProfile) {
-      setFullName(initialProfile.fullName || "");
-      setDob(initialProfile.dob || "");
-      setPanNumber(initialProfile.panNumber || "");
-      setAadhaarNumber(initialProfile.aadhaarNumber || "");
-      setEmploymentType(initialProfile.employmentType || "salaried");
-      setMonthlyIncome(initialProfile.monthlyIncome || "₹50,000 – ₹1,00,000");
-      setWorkExperience(initialProfile.workExperience || "2 – 5 Years");
-      setAddressLine1(initialProfile.addressLine1 || "");
-      setAddressLine2(initialProfile.addressLine2 || "");
-      setCity(initialProfile.city || "");
-      setState(initialProfile.state || "Maharashtra");
-      setPincode(initialProfile.pincode || "");
-    }
-  }, [isOpen, initialProfile]);
-
-  if (!isOpen) return null;
+  const [addressLine1, setAddressLine1] = useState(initialProfile?.addressLine1 || "");
+  const [addressLine2, setAddressLine2] = useState(initialProfile?.addressLine2 || "");
+  const [city, setCity] = useState(initialProfile?.city || "");
+  const [state, setState] = useState(initialProfile?.state || "Maharashtra");
+  const [pincode, setPincode] = useState(initialProfile?.pincode || "");
 
   // Formatting Aadhaar with spaces
   const handleAadhaarChange = (val: string) => {
